@@ -65,7 +65,7 @@ const antenna = [
 ];
 ---
 
-<section id="project-grid" class="w-full mt-12" aria-labelledby="pg-title">
+<section id="project-grid" class="w-full mt-12" aria-labelledby="pg-title" data-sky>
   <!-- Header -->
   <div
     class="relative bg-surface-container border-4 border-outline-variant shadow-[4px_4px_0px_0px_#01043e] p-4 flex items-center gap-3"
@@ -84,7 +84,7 @@ const antenna = [
   </div>
 
   <!-- Filtros -->
-  <div class="pg-filters" role="group" aria-labelledby="pg-filters-label">
+  <div class="pg-filters" data-sky role="group" aria-labelledby="pg-filters-label">
     <span id="pg-filters-label" class="sr-only"><T v={ui.filters} /></span>
     {
       filters.map((p) => (
@@ -100,7 +100,7 @@ const antenna = [
     }
   </div>
 
-  <div class="pg-layout">
+  <div class="pg-layout" data-sky>
     <!-- Estante -->
     <div class="shelf" data-shelf role="group" aria-labelledby="pg-title">
       {
@@ -148,7 +148,7 @@ const antenna = [
     </div>
 
     <!-- Tele -->
-    <div class="tv" data-tv style={`--ch: ${initial}`}>
+    <div class="tv" data-sky data-tv style={`--ch: ${initial}`}>
       <svg
         class="tv-antenna"
         viewBox="0 0 48 20"

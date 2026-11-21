@@ -1,0 +1,58 @@
+---
+// Destellos en forma de estrella que se iluminan al azar por la página.
+// Cada uno aparece en un punto aleatorio de la zona visible, brilla y, mientras
+// está apagado, salta a otro punto. Solo se colocan sobre "cielo": zonas marcadas
+// con `data-sky` (o el fondo de la página), nunca encima de cajas o texto.
+// Estilos en global.css (.sparkles / .sparkle).
+const COUNT = 16;
+---
+
+<div class="sparkles" aria-hidden="true" data-sparkles>
+  {Array.from({ length: COUNT }, () => <span class="sparkle is-off" />)}
+</div>
+
+<script>
+  const layer = document.querySelector<HTMLElement>('[data-sparkles]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (layer && !reduced.matches) {
+    const root = document.documentElement;
+    const isSky = (x: number, y: number) => {
+      const el = document.elementFromPoint(x, y);
+      return !!el && (el === root || el === document.body || el.hasAttribute('data-sky'));
+    };
+
+    // Busca un punto de la pantalla donde el destello y su alrededor sean fondo.
+    const place = (s: HTMLElement) => {
+      const r = s.classList.contains('is-big') ? 14 : 10;
+      for (let i = 0; i < 12; i++) {
+        const x = r + Math.random() * (innerWidth - 2 * r);
+        const y = r + Math.random() * (innerHeight - 2 * r);
+        const free = [
+          [x, y],
+          [x - r, y],
+          [x + r, y],
+          [x, y - r],
+          [x, y + r],
+        ].every(([px, py]) => isSky(px, py));
+        if (free) {
+          // Coordenadas de documento: el destello se queda en su sitio al hacer scroll.
+          s.style.left = `${x + scrollX}px`;
+          s.style.top = `${y + scrollY}px`;
+          s.classList.remove('is-off');
+          return;
+        }
+      }
+      s.classList.add('is-off'); // sin hueco libre: se salta este ciclo
+    };
+
+    layer.querySelectorAll<HTMLElement>('.sparkle').forEach((s) => {
+      const dur = 3.5 + Math.random() * 4;
+      s.classList.toggle('is-big', Math.random() < 0.3);
+      s.style.setProperty('--dur', `${dur}s`);
+      s.style.setProperty('--delay', `${-Math.random() * dur}s`);
+      s.addEventListener('animationiteration', () => place(s));
+      place(s);
+    });
+  }
+</script>
