@@ -1,5 +1,6 @@
 ---
 import { pixelIcons as icons } from '../data/pixelIcons';
+import Crystal from './Crystal.astro';
 
 const base = import.meta.env.BASE_URL;
 
@@ -20,7 +21,8 @@ const pixels = (rows: string[]) =>
   <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 md:gap-12 items-center">
     <!-- Avatar -->
     <div class="flex justify-center md:justify-start">
-      <div class="p-2 bg-[#0600AB] w-fit">
+      <div class="relative p-2 bg-[#0600AB] w-fit">
+        <Crystal class="-top-[38px] -right-7" />
         <div class="p-2 bg-gradient-to-b from-[#ffd7f3] via-[#cbbeff] to-[#4d2eb0]">
           <div
             class="avatar-swap relative w-48 h-48 sm:w-56 sm:h-56 bg-surface-container-lowest border-4 border-[#0600AB] overflow-hidden"

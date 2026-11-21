@@ -1,4 +1,5 @@
 ---
+import Crystal from './Crystal.astro';
 import { projects, platforms, type Localized, type Platform } from '../data/projects';
 import T from './T.astro';
 
@@ -67,8 +68,9 @@ const antenna = [
 <section id="project-grid" class="w-full mt-12" aria-labelledby="pg-title">
   <!-- Header -->
   <div
-    class="bg-surface-container border-4 border-outline-variant shadow-[4px_4px_0px_0px_#01043e] p-4 flex items-center gap-3"
+    class="relative bg-surface-container border-4 border-outline-variant shadow-[4px_4px_0px_0px_#01043e] p-4 flex items-center gap-3"
   >
+    <Crystal class="-top-[34px] -right-3 sm:-right-6" />
     <div
       class="w-7 h-7 bg-tertiary border-2 border-surface-container-lowest flex items-center justify-center shrink-0 shadow-[2px_2px_0_#01043e]"
     >

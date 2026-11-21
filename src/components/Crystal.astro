@@ -1,0 +1,27 @@
+---
+// Cristal decorativo en pixel art con un glow suave detrás.
+//  - static: Crystal1.png, fijo en esquinas de cajas y títulos.
+//  - float:  Crystal-2.png, flota en los márgenes de la página.
+// El contenedor padre debe ser `relative`; la posición se pasa con `class`/`style`.
+interface Props {
+  variant?: 'static' | 'float';
+  /** Tamaño en px; usar múltiplos de 64 para que los píxeles queden nítidos. */
+  size?: number;
+  /** Refleja el cristal horizontalmente. */
+  flip?: boolean;
+  class?: string;
+  style?: string;
+}
+
+const { variant = 'static', size = 64, flip = false, class: cls = '', style = '' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const src = `${base}img/${variant === 'float' ? 'Crystal-2.png' : 'Crystal1.png'}`;
+---
+
+<span
+  class:list={['crystal', `crystal--${variant}`, { 'crystal--flip': flip }, cls]}
+  style={`--crystal-size: ${size}px; ${style}`}
+  aria-hidden="true"
+>
+  <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
+</span>
