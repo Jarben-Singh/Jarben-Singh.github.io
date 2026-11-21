@@ -229,6 +229,51 @@ html[lang="es"] [data-lang="en"] {
   inset: 25% 12% 5%;
 }
 
+/* Cristal anclado a una esquina: el centro de la gema (44% / 59% del lienzo)
+   se coloca sobre la esquina, se inclina hacia afuera y queda detrás de la caja. */
+.crystal--corner {
+  --crystal-size: 64px;
+  --out: 6px;
+  z-index: -1;
+  left: calc(var(--cx) - var(--crystal-size) * 0.44);
+  top: calc(var(--cy) - var(--crystal-size) * 0.59);
+  transform-origin: 44% 59%;
+  rotate: var(--tilt);
+}
+@media (min-width: 640px) {
+  .crystal--corner {
+    --crystal-size: 128px;
+    --out: 12px;
+  }
+}
+.crystal--tr {
+  --cx: calc(100% + var(--out));
+  --cy: calc(0% - var(--out));
+  --tilt: 45deg;
+}
+.crystal--br {
+  --cx: calc(100% + var(--out));
+  --cy: calc(100% + var(--out));
+  --tilt: 135deg;
+}
+/* Esquinas izquierdas: el reflejo de las derechas */
+.crystal--tl,
+.crystal--bl {
+  --cx: calc(0% - var(--out));
+}
+.crystal--tl {
+  --cy: calc(0% - var(--out));
+  --tilt: -45deg;
+}
+.crystal--bl {
+  --cy: calc(100% + var(--out));
+  --tilt: -135deg;
+}
+.crystal--tl img,
+.crystal--bl img {
+  transform: scaleX(-1);
+}
+
 .crystal--float {
   z-index: 10;
   animation: crystal-float var(--float-dur, 6s) ease-in-out infinite;
