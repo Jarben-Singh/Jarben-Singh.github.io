@@ -1,10 +1,12 @@
 ---
 // Destellos en forma de estrella que se iluminan al azar por la página.
-// Cada uno aparece en un punto aleatorio de la zona visible, brilla y, mientras
-// está apagado, salta a otro punto. Solo se colocan sobre "cielo": zonas marcadas
-// con `data-sky` (o el fondo de la página), nunca encima de cajas o texto.
+// Cada uno aparece en un punto aleatorio de los márgenes laterales (fuera del
+// contenedor de contenido) dentro de la zona visible, brilla y, mientras está
+// apagado, salta a otro punto. Además solo se colocan sobre "cielo": zonas marcadas
+// con `data-sky` (o el fondo de la página), nunca encima del header u otras cajas.
+// En pantallas sin margen suficiente no aparecen.
 // Estilos en global.css (.sparkles / .sparkle).
-const COUNT = 16;
+const COUNT = 7;
 ---
 
 <div class="sparkles" aria-hidden="true" data-sparkles>
@@ -13,20 +15,29 @@ const COUNT = 16;
 
 <script>
   const layer = document.querySelector<HTMLElement>('[data-sparkles]');
+  const content = document.querySelector<HTMLElement>('main > div');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (layer && !reduced.matches) {
+  if (layer && content && !reduced.matches) {
     const root = document.documentElement;
     const isSky = (x: number, y: number) => {
       const el = document.elementFromPoint(x, y);
       return !!el && (el === root || el === document.body || el.hasAttribute('data-sky'));
     };
 
-    // Busca un punto de la pantalla donde el destello y su alrededor sean fondo.
+    // Ancho del margen lateral: del borde de la ventana al inicio del contenido.
+    const marginWidth = () => {
+      const pad = parseFloat(getComputedStyle(content).paddingLeft) || 0;
+      return content.getBoundingClientRect().left + pad;
+    };
+
+    // Busca un punto en un margen donde el destello y su alrededor sean fondo.
     const place = (s: HTMLElement) => {
       const r = s.classList.contains('is-big') ? 14 : 10;
-      for (let i = 0; i < 12; i++) {
-        const x = r + Math.random() * (innerWidth - 2 * r);
+      const m = marginWidth();
+      for (let i = 0; m >= 2 * r && i < 12; i++) {
+        const dx = r + Math.random() * (m - 2 * r);
+        const x = Math.random() < 0.5 ? dx : innerWidth - dx;
         const y = r + Math.random() * (innerHeight - 2 * r);
         const free = [
           [x, y],
@@ -47,7 +58,7 @@ const COUNT = 16;
     };
 
     layer.querySelectorAll<HTMLElement>('.sparkle').forEach((s) => {
-      const dur = 3.5 + Math.random() * 4;
+      const dur = 8 + Math.random() * 6; // 8–14 s por ciclo
       s.classList.toggle('is-big', Math.random() < 0.3);
       s.style.setProperty('--dur', `${dur}s`);
       s.style.setProperty('--delay', `${-Math.random() * dur}s`);

@@ -331,10 +331,10 @@ html[lang="es"] [data-lang="en"] {
   --gap: calc(max(0px, (100% - 1280px) / 2) / 2);
 }
 .crystal-margins .crystal.is-left {
-  left: var(--gap);
+  left: calc(var(--gap) * var(--x, 1));
 }
 .crystal-margins .crystal.is-right {
-  left: calc(100% - var(--gap));
+  left: calc(100% - var(--gap) * var(--x, 1));
 }
 @media (max-width: 1023px) {
   .crystal-margins {
