@@ -74,7 +74,7 @@ export const projects: Project[] = [
         'Widgets y funciones nativas',
       ],
     },
-    stack: ['react'],
+    stack: ['react', 'typescript'],
     href: '#',
   },
   {
@@ -127,7 +127,7 @@ export const projects: Project[] = [
         'Hecho para Rancho Delgado',
       ],
     },
-    stack: ['react', 'springBoot', 'postgres'],
+    stack: ['react', 'java', 'springBoot', 'postgres'],
     href: '#',
   },
   {
@@ -153,7 +153,7 @@ export const projects: Project[] = [
         'Hecho para organismos municipales de agua',
       ],
     },
-    stack: ['html', 'springBoot', 'postgres'],
+    stack: ['html', 'java', 'springBoot', 'postgres'],
     href: '#',
   },
   {
