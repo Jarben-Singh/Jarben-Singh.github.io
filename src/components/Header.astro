@@ -2,12 +2,12 @@
 import { profile } from '../data/projects';
 
 const base = import.meta.env.BASE_URL;
+// En el orden de la página. El activo lo marca el script según el scroll.
 const links = [
-  { label: 'PROJECTS', href: '#project-grid', active: true },
-  { label: 'ABOUT', href: '#about', active: false },
-  { label: 'CONTACT', href: '#contact', active: false },
-];
----
+  { label: 'ABOUT', href: '#about' },
+  { label: 'PROJECTS', href: '#project-grid' },
+  { label: 'CONTACT', href: '#contact' },
+];---
 
 <header
   class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-primary-container via-surface-container to-surface-container-lowest border-b-4 border-primary-container pixel-border-4"
@@ -25,19 +25,10 @@ const links = [
       </a>
     </div>
 
-    <nav class="hidden md:flex items-center gap-6 lg:gap-8 font-label-md text-label-md">
+    <nav class="site-nav hidden md:flex items-center gap-6 lg:gap-8 font-label-md text-label-md">
       {
-        links.map((link) => (
-          <a
-            href={link.href}
-            class:list={[
-              'transition-colors py-1',
-              link.active
-                ? "text-tertiary-fixed border-b-2 border-tertiary font-bold relative before:content-['▶'] before:mr-1 before:text-[10px] before:text-tertiary"
-                : 'text-on-surface-variant hover:text-on-surface',
-            ]}
-            aria-current={link.active ? 'page' : undefined}
-          >
+        links.map((link, i) => (
+          <a href={link.href} data-nav aria-current={i === 0 ? 'true' : undefined}>
             {link.label}
           </a>
         ))
@@ -85,7 +76,96 @@ const links = [
   </div>
 </header>
 
+<style>
+  /* El ▶ y el subrayado siempre ocupan su lugar (invisibles si no está
+     activo), así los enlaces no se mueven al cambiar la selección. */
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-block: 4px 2px;
+    color: var(--color-on-surface-variant);
+    border-bottom: 2px solid transparent;
+    transition:
+      color 0.15s steps(2),
+      border-color 0.15s steps(2);
+  }
+  .site-nav a::before {
+    content: '▶';
+    font-size: 10px;
+    color: var(--color-tertiary);
+    opacity: 0;
+  }
+  .site-nav a:hover {
+    color: var(--color-on-surface);
+  }
+  .site-nav a:hover::before {
+    opacity: 0.5;
+  }
+  .site-nav a[aria-current] {
+    color: var(--color-tertiary-fixed);
+    border-bottom-color: var(--color-tertiary);
+  }
+  .site-nav a[aria-current]::before {
+    opacity: 1;
+  }
+</style>
+
 <script>
+  // Navegación: marca la sección visible. La activa es la última cuyo inicio
+  // ya pasó bajo el header; al llegar al final de la página, la última.
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const sections = navLinks.map((a) => document.querySelector<HTMLElement>(a.hash));
+
+  const setActive = (i: number) =>
+    navLinks.forEach((a, k) => {
+      if (k === i) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+
+  // Tras un clic, el scroll suave pasa por otras secciones: no seguimos el
+  // scroll hasta que termine, para que el resaltado no parpadee.
+  let lockUntil = 0;
+
+  const spy = () => {
+    if (performance.now() < lockUntil) return;
+    const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    let active = 0;
+    sections.forEach((s, i) => {
+      if (s && s.getBoundingClientRect().top <= line) active = i;
+    });
+    setActive(atBottom ? sections.length - 1 : active);
+  };
+
+  let ticking = false;
+  addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        spy();
+      });
+    },
+    { passive: true },
+  );
+  addEventListener('scrollend', () => {
+    lockUntil = 0;
+    spy();
+  });
+  addEventListener('resize', spy);
+
+  navLinks.forEach((a, i) =>
+    a.addEventListener('click', () => {
+      setActive(i);
+      lockUntil = performance.now() + 1200; // respaldo si no hay 'scrollend'
+    }),
+  );
+
+  spy();
+
   // Cambio EN/ES: actualiza <html lang> (global.css muestra el texto que
   // corresponde) y guarda la elección para la próxima visita.
   const langButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-set-lang]')];
