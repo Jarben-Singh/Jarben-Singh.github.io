@@ -10,6 +10,19 @@ export const platforms: { id: Platform | 'ALL'; label: Localized<string> }[] = [
   { id: 'GAME', label: { en: 'GAME', es: 'JUEGO' } },
 ];
 
+/** Tecnologías con ícono pixel art (en /public/icons). */
+export const tech = {
+  react: { label: 'React', icon: 'icons/react-pixel.png' },
+  asm: { label: 'Assembly', icon: 'icons/asm-pixel.png' },
+  springBoot: { label: 'Spring Boot', icon: 'icons/spring-boot-pixel.png' },
+  postgres: { label: 'PostgreSQL', icon: 'icons/postgresql-pixel.png' },
+  html: { label: 'HTML', icon: 'icons/html5-pixel.png' },
+  python: { label: 'Python', icon: 'icons/python-pixel.png' },
+  typescript: { label: 'TypeScript', icon: 'icons/typescript-pixel.png' },
+  java: { label: 'Java', icon: 'icons/java-pixel.png' },
+} as const;
+export type Tech = keyof typeof tech;
+
 export interface Project {
   title: string;
   /** Plataforma para los filtros. Sin plataforma solo aparece encendido con ALL. */
@@ -31,7 +44,8 @@ export interface Project {
   /** Token de color (de global.css) para la etiqueta del cartucho dibujado en CSS. */
   label?: string;
   features: Localized<string[]>;
-  stack: string[];
+  /** Tecnologías: sus íconos van junto al título en la tele. */
+  stack: Tech[];
   href?: string;
   locked?: boolean;
 }
@@ -60,7 +74,7 @@ export const projects: Project[] = [
         'Widgets y funciones nativas',
       ],
     },
-    stack: ['React Native'],
+    stack: ['react'],
     href: '#',
   },
   {
@@ -87,7 +101,7 @@ export const projects: Project[] = [
         'Rutinas propias de gráficos y sonido',
       ],
     },
-    stack: ['65816 Assembly', 'WLA-DX'],
+    stack: ['asm'],
     href: '#',
   },
   {
@@ -103,17 +117,17 @@ export const projects: Project[] = [
       en: [
         'Full-stack web application',
         'Lot inventory and sales tracking',
-        'React + Spring Boot + MySQL',
+        'React + Spring Boot + PostgreSQL',
         'Built for Rancho Delgado',
       ],
       es: [
         'Aplicación web full-stack',
         'Inventario de lotes y control de ventas',
-        'React + Spring Boot + MySQL',
+        'React + Spring Boot + PostgreSQL',
         'Hecho para Rancho Delgado',
       ],
     },
-    stack: ['React', 'Spring Boot', 'MySQL'],
+    stack: ['react', 'springBoot', 'postgres'],
     href: '#',
   },
   {
@@ -139,7 +153,7 @@ export const projects: Project[] = [
         'Hecho para organismos municipales de agua',
       ],
     },
-    stack: ['Spring Boot', 'JavaScript'],
+    stack: ['html', 'springBoot', 'postgres'],
     href: '#',
   },
   {
@@ -165,7 +179,7 @@ export const projects: Project[] = [
         '8 datasets de la NASA con voces instrumentales únicas, mediante un pipeline en Python',
       ],
     },
-    stack: ['React', 'TypeScript'],
+    stack: ['python', 'react', 'typescript'],
     href: '#',
   },
   {

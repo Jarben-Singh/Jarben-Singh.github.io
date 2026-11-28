@@ -1,6 +1,6 @@
 ---
 import Crystal from './Crystal.astro';
-import { projects, platforms, type Localized, type Platform } from '../data/projects';
+import { projects, platforms, tech, type Localized, type Platform } from '../data/projects';
 import T from './T.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -160,7 +160,24 @@ const antenna = [
                           style={`object-position: ${p.previewPosition ?? 'top'}`}
                         />
                       )}
-                      <h3 class="osd osd-title">{p.locked ? p.title.toUpperCase() : p.title}</h3>
+                      <div class="osd osd-title">
+                        <h3>{p.locked ? p.title.toUpperCase() : p.title}</h3>
+                        {p.stack.length > 0 && (
+                          <ul class="osd-tech" aria-label="Stack">
+                            {p.stack.map((t) => (
+                              <li>
+                                <img
+                                  src={`${base}${tech[t].icon}`}
+                                  alt={tech[t].label}
+                                  title={tech[t].label}
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                       {p.platform && (
                         <span class="osd osd-sub">
                           <T v={platformLabel[p.platform]} />
@@ -664,9 +681,26 @@ const antenna = [
     left: 12px;
     bottom: 12px;
     max-width: calc(100% - 24px);
-    padding: 6px 8px 5px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 6px 8px;
     font-size: clamp(10px, 3.4cqi, 15px);
     color: #fff;
+  }
+  /* Íconos del stack junto al título, separados por una línea vertical */
+  .osd-tech {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
+    box-shadow: inset 2px 0 0 var(--color-outline-variant);
+  }
+  .osd-tech img {
+    display: block;
+    width: auto;
+    height: clamp(18px, 4.6cqi, 24px);
   }
   .osd-sub {
     top: 12px;
