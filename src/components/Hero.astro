@@ -1,6 +1,7 @@
 ---
 import { pixelIcons as icons } from '../data/pixelIcons';
 import Crystal from './Crystal.astro';
+import T from './T.astro';
 
 const base = import.meta.env.BASE_URL;
 
@@ -65,21 +66,25 @@ const pixels = (rows: string[]) =>
           JARED DELGADO
         </h1>
         <p class="font-pixel text-[11px] sm:text-xs text-[#ffd7f3] tracking-widest mt-2">
-          FULL STACK DEVELOPER
+          <T v={{ en: 'FULL STACK DEVELOPER', es: 'DESARROLLADOR FULL STACK' }} />
         </p>
       </div>
 
       <p class="font-body-md text-body-md text-[#f1eaff] leading-snug max-w-md">
-        Software Engineering student focused on process optimization and driven by curiosity for
-        low-level systems, from web apps to SNES-era hardware.
+        <T
+          v={{
+            en: 'Software Engineering student focused on process optimization and driven by curiosity for low-level systems, from web apps to SNES-era hardware.',
+            es: 'Estudiante de Ingeniería de Software enfocado en la optimización de procesos y movido por la curiosidad por los sistemas de bajo nivel, desde apps web hasta hardware de la era SNES.',
+          }}
+        />
       </p>
 
       <div class="flex flex-wrap items-center gap-3 pt-3">
         {
           [
-            { label: 'LINKEDIN', href: links.linkedin, icon: 'linkedin', ext: true },
-            { label: 'GITHUB', href: links.github, icon: 'github', ext: true },
-            { label: 'DOWNLOAD CV', href: links.cv, icon: 'download', ext: false },
+            { label: { en: 'LINKEDIN', es: 'LINKEDIN' }, href: links.linkedin, icon: 'linkedin', ext: true },
+            { label: { en: 'GITHUB', es: 'GITHUB' }, href: links.github, icon: 'github', ext: true },
+            { label: { en: 'DOWNLOAD CV', es: 'DESCARGAR CV' }, href: links.cv, icon: 'download', ext: false },
           ].map((b) => {
             const rows = icons[b.icon as keyof typeof icons];
             return (
@@ -101,7 +106,7 @@ const pixels = (rows: string[]) =>
                     <rect x={p.x} y={p.y} width={p.w} height="1" />
                   ))}
                 </svg>
-                {b.label}
+                <T v={b.label} />
               </a>
             );
           })
