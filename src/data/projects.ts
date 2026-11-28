@@ -91,13 +91,13 @@ export const projects: Project[] = [
     href: '#',
   },
   {
-    title: 'Land Sales System',
+    title: 'Rancho Delgado',
     platform: 'WEB',
-    cartridge: 'img/land-sales-system/cartridge-rancho.png',
-    preview: 'img/land-sales-system/preview-rancho.webp',
+    cartridge: 'img/rancho-delgado/cartridge-rancho.png',
+    preview: 'img/rancho-delgado/preview-rancho.webp',
     description: {
-      en: 'Full-stack system to manage lot inventory, sales and payments for Rancho Delgado.',
-      es: 'Sistema full-stack para el inventario de lotes, ventas y pagos de Rancho Delgado.',
+      en: 'Full-stack system to manage land lot inventory, sales and payments.',
+      es: 'Sistema full-stack para gestionar el inventario de terrenos, ventas y pagos.',
     },
     features: {
       en: [
