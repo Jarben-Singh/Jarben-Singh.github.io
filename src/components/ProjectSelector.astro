@@ -5,27 +5,11 @@ import T from './T.astro';
 
 const base = import.meta.env.BASE_URL;
 
-// Estrella pixel-art 7x7
-const star = [
-  '...#...',
-  '...#...',
-  '#######',
-  '.#####.',
-  '..###..',
-  '.##.##.',
-  '.#...#.',
-];
-const starRects = star.flatMap((row, y) =>
-  [...row.matchAll(/#+/g)].map((m) => ({ x: m.index!, y, w: m[0].length })),
-);
-
 const ui = {
   heading: { en: 'SELECT A PROJECT', es: 'ELIGE UN PROYECTO' },
   filters: { en: 'Filter by platform', es: 'Filtrar por plataforma' },
-  nowPlaying: { en: 'NOW PLAYING', es: 'EN JUEGO' },
   noSignal: { en: 'NO SIGNAL', es: 'SIN SEÑAL' },
   denied: { en: 'ACCESS DENIED', es: 'ACCESO DENEGADO' },
-  stage: { en: 'STAGE 02 IN PROGRESS', es: 'STAGE 02 EN PROGRESO' },
   more: { en: 'MORE DETAILS', es: 'MÁS DETALLES' },
   nextCh: { en: 'Next channel (next project)', es: 'Siguiente canal (siguiente proyecto)' },
   locked: { en: 'LOCKED', es: 'BLOQUEADO' },
@@ -164,57 +148,50 @@ const antenna = [
               {
                 projects.map((p, i) => (
                   <div class="tv-panel" data-panel data-active={i === initial ? '' : undefined}>
-                    <div class="tv-hd">
-                      <T v={p.locked ? ui.noSignal : ui.nowPlaying} />
-                      <span class="rec">● SLOT A</span>
-                    </div>
-                    <h3 class="tv-title">{p.locked ? p.title.toUpperCase() : p.title}</h3>
-                    {p.platform && (
-                      <p class="tv-sub">
-                        <T v={platformLabel[p.platform]} />
-                      </p>
-                    )}
-                    {p.locked && (
-                      <p class="denied">
-                        <T v={ui.denied} />
-                        <br />
-                        <T v={ui.stage} />
-                      </p>
-                    )}
-                    {(['en', 'es'] as const).map((lang) => (
-                      <ul class="stars" data-lang={lang}>
-                        {p.features[lang].map((feature) => (
-                          <li>
-                            <svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
-                              {starRects.map((r) => (
-                                <rect x={r.x} y={r.y} width={r.w} height="1" fill="currentColor" />
-                              ))}
-                            </svg>
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ))}
-                    {p.stack.length > 0 && (
-                      <ul class="chips" aria-label="Stack">
-                        {p.stack.map((s) => (
-                          <li>{s}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <div class="tv-actions">
-                      {p.locked ? (
-                        <span class="inline-block px-8 py-2 border-2 border-outline-variant font-pixel text-[10px] text-outline cursor-not-allowed">
-                          <T v={ui.locked} />
-                        </span>
-                      ) : (
-                        <a
-                          href={p.href}
-                          class="more-btn"
-                        >
-                          <T v={ui.more} /> ▶
-                        </a>
+                    <!-- Captura: 70% de la pantalla. Título y plataforma van
+                         encima como texto en pantalla (OSD) de la tele. -->
+                    <div class:list={['tv-shot', p.locked && 'tv-static']}>
+                      {p.preview && (
+                        <img
+                          src={`${base}${p.preview}`}
+                          alt=""
+                          loading={i === initial ? 'eager' : 'lazy'}
+                          decoding="async"
+                          style={`object-position: ${p.previewPosition ?? 'top'}`}
+                        />
                       )}
+                      <h3 class="osd osd-title">{p.locked ? p.title.toUpperCase() : p.title}</h3>
+                      {p.platform && (
+                        <span class="osd osd-sub">
+                          <T v={platformLabel[p.platform]} />
+                        </span>
+                      )}
+                      {p.locked && (
+                        <p class="denied">
+                          <T v={ui.noSignal} />
+                          <br />
+                          <T v={ui.denied} />
+                        </p>
+                      )}
+                    </div>
+                    <div class="tv-info">
+                      <p class="tv-desc">
+                        <T v={p.description} />
+                      </p>
+                      <div class="tv-actions">
+                        {p.locked ? (
+                          <span class="inline-block px-8 py-2 border-2 border-outline-variant font-pixel text-[10px] text-outline cursor-not-allowed">
+                            <T v={ui.locked} />
+                          </span>
+                        ) : (
+                          <a
+                            href={p.href}
+                            class="more-btn"
+                          >
+                            <T v={ui.more} /> ▶
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))
@@ -613,7 +590,7 @@ const antenna = [
   .tv-screen {
     position: relative;
     display: grid;
-    padding: 22px 24px 24px;
+    container: screen / inline-size;
     background: var(--color-surface-container-lowest);
     box-shadow: inset 0 0 0 4px #000;
     overflow: hidden;
@@ -652,85 +629,112 @@ const antenna = [
   .tv-panel {
     grid-area: 1 / 1;
     display: grid;
-    gap: 14px;
-    align-content: start;
+    grid-template-rows: auto 1fr;
     visibility: hidden;
   }
   .tv-panel[data-active] {
     visibility: visible;
   }
 
-  .tv-hd {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    font-family: var(--font-pixel);
-    font-size: 8px;
-    letter-spacing: 0.08em;
-    color: var(--color-outline);
+  /* Captura a 16:9 de borde a borde. La franja de abajo mide al menos 3/7 de
+     la captura (≈24cqi), así la imagen ocupa el 70% de la pantalla; si el
+     texto no cabe (tele angosta), la franja crece en lugar de recortarlo. */
+  .tv-shot {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+    box-shadow: inset 0 -4px 0 #000;
   }
-  .tv-hd .rec {
-    color: var(--star);
+  .tv-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-  .tv-title {
+
+  /* Texto en pantalla (OSD) sobre la captura */
+  .osd {
+    position: absolute;
     font-family: var(--font-pixel);
-    font-size: clamp(13px, 1.8vw, 17px);
-    line-height: 1.45;
+    line-height: 1.4;
+    background: rgb(0 0 0 / 0.78);
+    box-shadow: 3px 3px 0 #000;
+  }
+  .osd-title {
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 24px);
+    padding: 6px 8px 5px;
+    font-size: clamp(10px, 3.4cqi, 15px);
     color: #fff;
   }
-  .tv-sub {
-    margin-top: -6px;
-    font-family: var(--font-pixel);
+  .osd-sub {
+    top: 12px;
+    right: 12px;
+    padding: 4px 6px 3px;
     font-size: 8px;
     letter-spacing: 0.08em;
-    color: var(--color-secondary);
+    color: var(--star);
+  }
+
+  /* Sin señal: estática como la etiqueta del cartucho bloqueado */
+  .tv-static {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgb(223 224 255 / 0.16) 0 2px,
+        transparent 2px 5px,
+        rgb(1 4 62 / 0.55) 5px 7px,
+        transparent 7px 11px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        var(--color-surface-bright) 0 2px,
+        var(--color-surface-container) 2px 3px,
+        var(--color-outline-variant) 3px 6px,
+        var(--color-surface-container-lowest) 6px 7px
+      );
+    background-size:
+      13px 100%,
+      100% 17px;
+    animation: pg-static 0.5s steps(1) infinite;
   }
   .denied {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 10px 14px 8px;
     font-family: var(--font-pixel);
-    font-size: 11px;
+    font-size: clamp(9px, 2.6cqi, 12px);
     line-height: 1.8;
+    text-align: center;
+    white-space: nowrap;
     color: var(--color-tertiary-fixed);
+    background: var(--color-surface-container-lowest);
+    box-shadow: 3px 3px 0 #000;
   }
-  .stars {
-    display: grid;
-    gap: 10px;
+
+  .tv-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 24.1cqi;
+    padding: 14px 18px 16px;
+  }
+  .tv-desc {
     font-family: var(--font-body-md);
     font-size: var(--text-body-sm);
     line-height: var(--text-body-sm--line-height);
     color: var(--color-on-surface);
   }
-  .stars li {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-  }
-  .stars svg {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    margin-top: 2px;
-    color: var(--star);
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .chips li {
-    padding: 2px 8px;
-    font-family: var(--font-label-sm);
-    font-size: 11px;
-    color: var(--color-secondary);
-    box-shadow: inset 0 0 0 2px var(--color-outline-variant);
-  }
-  .tv-actions {
-    padding-top: 4px;
-  }
   /* Botón MORE DETAILS: amarillo de las estrellas, con relieve pixel. Al
      pasar el mouse se aclara y se levanta; al presionarlo se hunde. */
   .more-btn {
     display: inline-block;
-    padding: 9px 32px 8px;
+    padding: 8px 24px 7px;
     font-family: var(--font-pixel);
     font-size: 10px;
     color: var(--color-surface-container-lowest);
@@ -969,6 +973,7 @@ const antenna = [
     .cart,
     .cart *,
     .tv-screen,
+    .tv-static,
     .knob-cap {
       transition: none !important;
       animation: none !important;

@@ -19,6 +19,15 @@ export interface Project {
    * dentro de /public. Si falta, se dibuja el cartucho en CSS.
    */
   cartridge?: string;
+  /**
+   * Captura que se muestra en la tele, ruta dentro de /public. Se recorta
+   * (object-fit: cover) a 16:9 y ocupa el 70% de la pantalla.
+   */
+  preview?: string;
+  /** Qué parte de la captura queda visible al recortarla (object-position). Por defecto 'top'. */
+  previewPosition?: string;
+  /** Descripción corta que va bajo la captura en la tele. */
+  description: Localized<string>;
   /** Token de color (de global.css) para la etiqueta del cartucho dibujado en CSS. */
   label?: string;
   features: Localized<string[]>;
@@ -32,6 +41,11 @@ export const projects: Project[] = [
     title: 'Focus Focus',
     platform: 'MOBILE',
     cartridge: 'img/focus-focus/cartridge-focus.png',
+    preview: 'img/focus-focus/preview-focus.webp',
+    description: {
+      en: 'A gamified React Native app that helps you beat procrastination.',
+      es: 'App en React Native que te ayuda a vencer la procrastinación con gamificación.',
+    },
     features: {
       en: [
         'Mobile App with React Native',
@@ -53,6 +67,12 @@ export const projects: Project[] = [
     title: 'SNES Tetris',
     platform: 'GAME',
     cartridge: 'img/snes-tetris/cartridge-tetris.png',
+    preview: 'img/snes-tetris/preview-tetris.webp',
+    previewPosition: 'center',
+    description: {
+      en: 'Tetris written from scratch in 65816 Assembly that runs on a real Super Nintendo.',
+      es: 'Tetris escrito desde cero en ensamblador 65816 que corre en una Super Nintendo real.',
+    },
     features: {
       en: [
         'Written from scratch in 65816 Assembly',
@@ -74,6 +94,11 @@ export const projects: Project[] = [
     title: 'Land Sales System',
     platform: 'WEB',
     cartridge: 'img/land-sales-system/cartridge-rancho.png',
+    preview: 'img/land-sales-system/preview-rancho.webp',
+    description: {
+      en: 'Full-stack system to manage lot inventory, sales and payments for Rancho Delgado.',
+      es: 'Sistema full-stack para el inventario de lotes, ventas y pagos de Rancho Delgado.',
+    },
     features: {
       en: [
         'Full-stack web application',
@@ -95,6 +120,11 @@ export const projects: Project[] = [
     title: 'ENSAGUA',
     platform: 'WEB',
     cartridge: 'img/ensagua/cartridge-ensagua.png',
+    preview: 'img/ensagua/preview-ensagua.webp',
+    description: {
+      en: 'Lets citizens report water-service failures on a live city map.',
+      es: 'Permite a la ciudadanía reportar fallas del servicio de agua en un mapa de la ciudad.',
+    },
     features: {
       en: [
         'Citizen water-service reporting',
@@ -116,6 +146,11 @@ export const projects: Project[] = [
     title: 'Socotlalli',
     platform: 'WEB',
     cartridge: 'img/socotlalli/cartridge-tlalli.png',
+    preview: 'img/socotlalli/preview-socotlalli.webp',
+    description: {
+      en: 'Turns NASA satellite data into music so blind and low-vision users can explore climate by ear.',
+      es: 'Convierte datos satelitales de la NASA en música para que personas ciegas o con baja visión exploren el clima de oído.',
+    },
     features: {
       en: [
         'Turns NASA Earth satellite data into music, so blind and low-vision users can explore climate by ear',
@@ -135,6 +170,10 @@ export const projects: Project[] = [
   },
   {
     title: 'Classified',
+    description: {
+      en: 'A new game / systems project. Details are locked for now.',
+      es: 'Un nuevo proyecto de juego / sistemas. Los detalles están bloqueados por ahora.',
+    },
     features: {
       en: [
         'A new game / systems project',
