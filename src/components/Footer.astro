@@ -1,6 +1,7 @@
 ---
 import { profile } from '../data/projects';
 import Crystal from './Crystal.astro';
+import T from './T.astro';
 ---
 
 <footer
@@ -34,11 +35,27 @@ import Crystal from './Crystal.astro';
         </p>
       </div>
       <div class="flex flex-col gap-space-xs font-label-md text-label-md justify-center md:items-end">
+        <!-- mailto solo funciona si hay una app de correo configurada: además
+             copiamos el correo al portapapeles y lo avisamos. -->
         <a
           class="text-on-surface-variant hover:text-tertiary flex items-center gap-2 transition-colors"
           href={`mailto:${profile.email}`}
+          data-copy-email={profile.email}
         >
-          <span class="material-symbols-outlined text-[16px]">mail</span>{profile.email}
+          <span class="material-symbols-outlined text-[16px]" data-mail-icon>mail</span>
+          <span data-mail-text>{profile.email}</span>
+          <span class="text-tertiary" data-mail-copied hidden>
+            <T v={{ en: 'EMAIL COPIED!', es: '¡CORREO COPIADO!' }} />
+          </span>
+        </a>
+        <span class="sr-only" role="status" data-mail-status></span>
+        <a
+          class="text-on-surface-variant hover:text-tertiary flex items-center gap-2 transition-colors"
+          href={profile.linkedin}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <span class="material-symbols-outlined text-[16px]">badge</span>{profile.linkedinLabel}
         </a>
         <a
           class="text-on-surface-variant hover:text-tertiary flex items-center gap-2 transition-colors"
@@ -47,14 +64,6 @@ import Crystal from './Crystal.astro';
           target="_blank"
         >
           <span class="material-symbols-outlined text-[16px]">code</span>{profile.githubLabel}
-        </a>
-        <a
-          class="text-on-surface-variant hover:text-tertiary flex items-center gap-2 transition-colors"
-          href={profile.linkedin}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <span class="material-symbols-outlined text-[16px]">badge</span>{profile.linkedinLabel}
         </a>
       </div>
     </div>
@@ -71,3 +80,33 @@ import Crystal from './Crystal.astro';
     </div>
   </div>
 </footer>
+
+<script>
+  const mail = document.querySelector<HTMLAnchorElement>('[data-copy-email]');
+  const text = mail?.querySelector<HTMLElement>('[data-mail-text]');
+  const copied = mail?.querySelector<HTMLElement>('[data-mail-copied]');
+  const icon = mail?.querySelector<HTMLElement>('[data-mail-icon]');
+  const status = document.querySelector<HTMLElement>('[data-mail-status]');
+  let timer: number | undefined;
+
+  // No cancelamos el clic: si hay app de correo, el mailto la abre igual.
+  mail?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(mail.dataset.copyEmail ?? '');
+    } catch {
+      return; // sin permiso de portapapeles: queda solo el mailto
+    }
+    if (!text || !copied || !icon) return;
+    text.hidden = true;
+    copied.hidden = false;
+    icon.textContent = 'check';
+    if (status) status.textContent = document.documentElement.lang === 'es' ? 'Correo copiado' : 'Email copied';
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      text.hidden = false;
+      copied.hidden = true;
+      icon.textContent = 'mail';
+      if (status) status.textContent = '';
+    }, 2000);
+  });
+</script>
