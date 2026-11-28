@@ -36,11 +36,30 @@ const base = import.meta.env.BASE_URL;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script is:inline>
-      // Aplica el idioma guardado antes del primer pintado (sin parpadeo EN→ES).
-      try {
-        var l = localStorage.getItem('lang');
-        if (l === 'en' || l === 'es') document.documentElement.lang = l;
-      } catch (e) {}
+      // Elige el idioma antes del primer pintado (sin parpadeo EN→ES):
+      // 1) el que el visitante eligió con el botón EN/ES (guardado);
+      // 2) si no eligió, el primero de sus idiomas del navegador que sea
+      //    inglés o español; 3) si ninguno, inglés.
+      (function () {
+        var l = null;
+        try {
+          l = localStorage.getItem('lang');
+        } catch (e) {}
+        if (l !== 'en' && l !== 'es') {
+          l = 'en';
+          var prefs = navigator.languages && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || ''];
+          for (var i = 0; i < prefs.length; i++) {
+            var code = String(prefs[i]).toLowerCase().slice(0, 2);
+            if (code === 'es' || code === 'en') {
+              l = code;
+              break;
+            }
+          }
+        }
+        document.documentElement.lang = l;
+      })();
     </script>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href={`${base}img/logo/logo.png`} />
