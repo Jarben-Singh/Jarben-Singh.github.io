@@ -1,13 +1,15 @@
 ---
 import { profile } from '../data/projects';
+import T from './T.astro';
 
 const base = import.meta.env.BASE_URL;
 // En el orden de la página. El activo lo marca el script según el scroll.
 const links = [
-  { label: 'ABOUT', href: '#about' },
-  { label: 'PROJECTS', href: '#project-grid' },
-  { label: 'CONTACT', href: '#contact' },
-];---
+  { label: { en: 'ABOUT', es: 'SOBRE MÍ' }, href: '#about' },
+  { label: { en: 'PROJECTS', es: 'PROYECTOS' }, href: '#project-grid' },
+  { label: { en: 'CONTACT', es: 'CONTACTO' }, href: '#contact' },
+];
+---
 
 <header
   class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-primary-container via-surface-container to-surface-container-lowest border-b-4 border-primary-container pixel-border-4"
@@ -29,7 +31,7 @@ const links = [
       {
         links.map((link, i) => (
           <a href={link.href} data-nav aria-current={i === 0 ? 'true' : undefined}>
-            {link.label}
+            <T v={link.label} />
           </a>
         ))
       }

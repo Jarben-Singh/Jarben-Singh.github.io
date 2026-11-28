@@ -209,10 +209,10 @@ export const projects: Project[] = [
 
 export const profile = {
   name: 'JARED DELGADO',
-  role: 'Full-Stack Developer',
+  role: { en: 'Full-Stack Developer', es: 'Desarrollador Full-Stack' } as Localized<string>,
   school: 'Software Engineering student @ CETYS Universidad, Ensenada, Mexico',
   quote: '"I build apps, systems and games, one pixel at a time."',
-  location: 'Ensenada, Mexico',
+  location: { en: 'Ensenada, Mexico', es: 'Ensenada, México' } as Localized<string>,
   email: 'delgadojared06@gmail.com',
   github: 'https://github.com/Jarben-Singh',
   githubLabel: 'github.com/Jarben-Singh',
