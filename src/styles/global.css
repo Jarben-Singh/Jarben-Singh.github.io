@@ -273,13 +273,15 @@ html[lang="es"] [data-lang="en"] {
 .crystal--bl img {
   transform: scaleX(-1);
 }
-/* Más incrustado: el centro de la gema entra un poco en la caja */
+/* Más incrustado y menos inclinado (marco de la foto): el centro de la gema
+   queda casi sobre la esquina y el giro es de 30° en lugar de 45°. */
 .crystal--corner.crystal--inset {
-  --out: -2px;
+  --out: 2px;
+  --tilt: 30deg;
 }
 @media (min-width: 640px) {
   .crystal--corner.crystal--inset {
-    --out: -10px;
+    --out: -3px;
   }
 }
 
