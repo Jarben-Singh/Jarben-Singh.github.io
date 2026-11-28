@@ -612,17 +612,6 @@ const antenna = [
     box-shadow: inset 0 0 0 4px #000;
     overflow: hidden;
   }
-  .tv-screen::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0 3px,
-      rgb(0 0 0 / 0.12) 3px 4px
-    );
-  }
   .tv-screen.boot {
     animation: pg-boot 0.38s steps(5);
   }
