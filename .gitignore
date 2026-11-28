@@ -5,3 +5,6 @@ dist/
 .env.*
 .DS_Store
 npm-debug.log*
+
+# Archivos fuente de Aseprite (solo locales)
+*.aseprite
