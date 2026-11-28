@@ -31,7 +31,7 @@ export const projects: Project[] = [
   {
     title: 'Focus Focus',
     platform: 'MOBILE',
-    cartridge: 'img/cartridge-focus.png',
+    cartridge: 'img/focus-focus/cartridge-focus.png',
     features: {
       en: [
         'Mobile App with React Native',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
   {
     title: 'SNES Tetris',
     platform: 'GAME',
-    cartridge: 'img/cartridge-tetris.png',
+    cartridge: 'img/snes-tetris/cartridge-tetris.png',
     features: {
       en: [
         'Written from scratch in 65816 Assembly',
@@ -73,7 +73,7 @@ export const projects: Project[] = [
   {
     title: 'Land Sales System',
     platform: 'WEB',
-    cartridge: 'img/cartridge-rancho.png',
+    cartridge: 'img/land-sales-system/cartridge-rancho.png',
     features: {
       en: [
         'Full-stack web application',
@@ -94,7 +94,7 @@ export const projects: Project[] = [
   {
     title: 'ENSAGUA',
     platform: 'WEB',
-    cartridge: 'img/cartridge-ensagua.png',
+    cartridge: 'img/ensagua/cartridge-ensagua.png',
     features: {
       en: [
         'Citizen water-service reporting',
@@ -115,7 +115,7 @@ export const projects: Project[] = [
   {
     title: 'Socotlalli',
     platform: 'WEB',
-    cartridge: 'img/cartridge-tlalli.png',
+    cartridge: 'img/socotlalli/cartridge-tlalli.png',
     features: {
       en: [
         'Turns NASA Earth satellite data into music, so blind and low-vision users can explore climate by ear',
