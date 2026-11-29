@@ -1,0 +1,473 @@
+---
+// Plantilla única de la página de detalle: /proyectos/<slug>/.
+// Una página por cada archivo de src/data/proyectos/*.ts (ver
+// data/projectDetails.ts). Las secciones sin datos no se renderizan.
+import Layout from '../../layouts/Layout.astro';
+import Crystal from '../../components/Crystal.astro';
+import Gallery from '../../components/project/Gallery.astro';
+import SectionHeading from '../../components/project/SectionHeading.astro';
+import T from '../../components/T.astro';
+import { pixelIcons } from '../../data/pixelIcons';
+import {
+  detailHref,
+  loc,
+  projectPages,
+  usableUrl,
+  type ResolvedProject,
+} from '../../data/projectDetails';
+import type { Localized } from '../../data/projects';
+
+export function getStaticPaths() {
+  const n = projectPages.length;
+  return projectPages.map((page, i) => {
+    if (page.pending.length) {
+      console.warn(`[PENDIENTE] ${page.slug}: ${page.pending.join(', ')}`);
+    }
+    return {
+      params: { slug: page.slug },
+      props: {
+        page,
+        // Anterior/siguiente con vuelta al principio, en el orden de la portada.
+        prev: n > 1 ? projectPages[(i - 1 + n) % n] : undefined,
+        next: n > 1 ? projectPages[(i + 1) % n] : undefined,
+      },
+    };
+  });
+}
+
+interface Props {
+  page: ResolvedProject;
+  prev?: ResolvedProject;
+  next?: ResolvedProject;
+}
+
+const { page, prev, next } = Astro.props;
+const { project, detail, tags, summary, features } = page;
+const base = import.meta.env.BASE_URL;
+
+const ui = {
+  back: { en: 'BACK TO PROJECTS', es: 'VOLVER A PROYECTOS' },
+  github: { en: 'GITHUB', es: 'GITHUB' },
+  facts: { en: 'PROJECT FILE', es: 'FICHA' },
+  role: { en: 'Role', es: 'Rol' },
+  team: { en: 'Team', es: 'Equipo' },
+  platform: { en: 'Platform', es: 'Plataforma' },
+  launch: { en: 'Launch', es: 'Lanzamiento' },
+  gallery: { en: 'GALLERY', es: 'GALERÍA' },
+  about: { en: 'ABOUT THE PROJECT', es: 'SOBRE EL PROYECTO' },
+  problem: { en: 'The problem', es: 'El problema' },
+  contribution: { en: 'My contribution', es: 'Mi aporte' },
+  features: { en: 'KEY FEATURES', es: 'FUNCIONES CLAVE' },
+  tools: { en: 'TOOLS', es: 'HERRAMIENTAS' },
+  challenge: { en: 'THE CHALLENGE', es: 'EL RETO' },
+  obstacle: { en: 'Obstacle', es: 'Obstáculo' },
+  solution: { en: 'How we solved it', es: 'Cómo lo resolvimos' },
+  results: { en: 'RESULTS', es: 'RESULTADOS' },
+  prev: { en: 'PREVIOUS', es: 'ANTERIOR' },
+  next: { en: 'NEXT', es: 'SIGUIENTE' },
+} satisfies Record<string, Localized<string>>;
+
+const storeUrl = usableUrl(detail.links?.store?.url);
+const githubUrl = usableUrl(detail.links?.github);
+
+const facts = (['role', 'team', 'platform', 'launch'] as const).flatMap((k) => {
+  const v = detail.facts?.[k];
+  return v ? [{ label: ui[k], value: v }] : [];
+});
+
+const gallery = detail.gallery ?? [];
+const about = (['problem', 'contribution'] as const).flatMap((k) => {
+  const v = detail.about?.[k];
+  return v ? [{ label: ui[k], value: v }] : [];
+});
+const hasFeatures = !!features && (features.en.length > 0 || features.es.length > 0);
+const tools = detail.tools ?? [];
+const challenge = (['obstacle', 'solution'] as const).flatMap((k) => {
+  const v = detail.challenge?.[k];
+  return v ? [{ key: k, label: ui[k], value: v }] : [];
+});
+const results = detail.results ?? [];
+
+// Íconos pixel del hero (GitHub), en rectángulos por fila.
+const githubRects = pixelIcons.github.flatMap((row, y) =>
+  [...row.matchAll(/#+/g)].map((m) => ({ x: m.index!, y, w: m[0].length })),
+);
+
+const box =
+  'relative bg-surface-container border-4 border-outline-variant shadow-[4px_4px_0_#01043e] p-space-lg';
+---
+
+<Layout
+  title={`${project.title} | Jared Delgado`}
+  description={summary.en}
+  navCurrent="projects"
+>
+  <article class="flex flex-col gap-14 w-full" data-sky aria-labelledby="pd-title">
+    <!-- 1. Volver -->
+    <div data-sky>
+      <a
+        href={`${base}#project-grid`}
+        class="inline-flex items-center gap-2 font-pixel text-[10px] text-secondary hover:text-tertiary-fixed transition-colors py-2"
+      >
+        <span aria-hidden="true">◀</span>
+        <T v={ui.back} />
+      </a>
+    </div>
+
+    <!-- 2. Encabezado + ficha -->
+    <header
+      class:list={[
+        'grid grid-cols-1 gap-space-xl items-start',
+        facts.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_340px]',
+      ]}
+      data-sky
+    >
+      <div class="flex flex-col gap-5 min-w-0" data-sky>
+        {
+          tags.length > 0 && (
+            <ul class="flex flex-wrap gap-2" aria-label="Tags">
+              {tags.map((t) => (
+                <li class="pd-tag">
+                  <T v={t} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <h1
+          id="pd-title"
+          class="font-pixel text-2xl sm:text-3xl md:text-4xl text-white leading-tight tracking-wider"
+        >
+          {project.title}
+        </h1>
+        <p class="font-body-lg text-body-lg text-[#f1eaff] max-w-2xl">
+          <T v={summary} />
+        </p>
+        {
+          (storeUrl || githubUrl) && (
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              {storeUrl && detail.links?.store && (
+                <a class="pd-btn" href={storeUrl} target="_blank" rel="noopener noreferrer">
+                  <T v={loc(detail.links.store.label)} /> ▶
+                </a>
+              )}
+              {githubUrl && (
+                <a
+                  class="inline-flex items-center gap-2.5 px-3 py-1.5 text-white font-label-md text-[11px] tracking-wider uppercase border border-[#dfe0ff] hover:bg-white hover:text-surface-container-lowest transition-colors"
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg
+                    class="w-6 h-6 shrink-0"
+                    viewBox={`0 0 ${pixelIcons.github[0].length} ${pixelIcons.github.length}`}
+                    shape-rendering="crispEdges"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    {githubRects.map((p) => (
+                      <rect x={p.x} y={p.y} width={p.w} height="1" />
+                    ))}
+                  </svg>
+                  <T v={ui.github} />
+                </a>
+              )}
+            </div>
+          )
+        }
+      </div>
+
+      {
+        facts.length > 0 && (
+          <aside class={box} aria-labelledby="pd-facts">
+            <Crystal corner="tr" />
+            <h2 id="pd-facts" class="font-pixel text-[10px] text-tertiary-fixed tracking-wider mb-space-md">
+              <T v={ui.facts} />
+            </h2>
+            <dl class="flex flex-col">
+              {facts.map((f) => (
+                <div class="flex flex-col gap-1 py-3 border-t-2 border-outline-variant first:border-t-0 first:pt-0">
+                  <dt class="font-label-sm text-label-sm text-secondary uppercase">
+                    <T v={f.label} />
+                  </dt>
+                  <dd class="font-body-md text-body-md text-on-surface">
+                    <T v={f.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        )
+      }
+    </header>
+
+    <!-- 3. Galería -->
+    {
+      gallery.length > 0 && (
+        <section data-sky>
+          <SectionHeading id="pd-gallery" text={ui.gallery} />
+          <Gallery items={gallery} labelledby="pd-gallery" />
+        </section>
+      )
+    }
+
+    <!-- 4. Sobre el proyecto + funciones clave -->
+    {
+      (about.length > 0 || hasFeatures) && (
+        <section
+          class:list={[
+            'grid grid-cols-1 gap-space-xl items-start',
+            about.length > 0 && hasFeatures && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+          ]}
+          data-sky
+        >
+          {about.length > 0 && (
+            <div data-sky>
+              <SectionHeading id="pd-about" text={ui.about} />
+              <div class="flex flex-col gap-space-lg">
+                {about.map((a) => (
+                  <div>
+                    <h3 class="font-label-lg text-label-lg text-tertiary-fixed uppercase mb-2">
+                      <T v={a.label} />
+                    </h3>
+                    <p class="font-body-md text-body-md text-on-surface">
+                      <T v={a.value} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {hasFeatures && features && (
+            <aside class={box} aria-labelledby="pd-features">
+              <h2
+                id="pd-features"
+                class="font-pixel text-[10px] text-tertiary-fixed tracking-wider mb-space-md"
+              >
+                <T v={ui.features} />
+              </h2>
+              {(['en', 'es'] as const).map((lang) => (
+                <ul class="pd-list" data-lang={lang}>
+                  {features[lang].map((f) => (
+                    <li>
+                      <span class={f.includes('[PENDIENTE]') ? 'pending' : undefined}>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </aside>
+          )}
+        </section>
+      )
+    }
+
+    <!-- 5. Herramientas -->
+    {
+      tools.length > 0 && (
+        <section data-sky>
+          <SectionHeading id="pd-tools" text={ui.tools} />
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg" aria-labelledby="pd-tools">
+            {tools.map((t) => (
+              <li class={`${box} flex flex-col gap-2`}>
+                <h3 class="font-pixel text-[11px] text-primary-fixed leading-relaxed">
+                  <T v={loc(t.name)} />
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  <T v={t.use} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <!-- 6. El reto -->
+    {
+      challenge.length > 0 && (
+        <section data-sky>
+          <SectionHeading id="pd-challenge" text={ui.challenge} />
+          <div
+            class:list={[
+              'grid grid-cols-1 gap-space-lg',
+              challenge.length > 1 && 'md:grid-cols-2',
+            ]}
+          >
+            {challenge.map((c) => (
+              <div class:list={[box, 'pd-panel', `is-${c.key}`]}>
+                <h3 class="font-pixel text-[10px] tracking-wider mb-space-md pd-panel-title">
+                  <span aria-hidden="true">{c.key === 'obstacle' ? '✖' : '✔'}</span> <T v={c.label} />
+                </h3>
+                <p class="font-body-md text-body-md text-on-surface">
+                  <T v={c.value} />
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- 7. Resultados -->
+    {
+      results.length > 0 && (
+        <section data-sky>
+          <SectionHeading id="pd-results" text={ui.results} />
+          <ul class="pd-results" aria-labelledby="pd-results">
+            {results.map((r) => (
+              <li class={`${box} flex flex-col gap-3`}>
+                <span class="font-pixel text-lg sm:text-xl text-[#ffd23f] leading-snug break-words">
+                  <T v={loc(r.value)} />
+                </span>
+                <span class="font-label-md text-label-md text-on-surface-variant uppercase">
+                  <T v={r.label} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <!-- 8. Anterior / siguiente -->
+    {
+      prev && next && (
+        <nav class="grid grid-cols-1 sm:grid-cols-2 gap-space-lg" aria-label="Projects / Proyectos" data-sky>
+          <a class="pd-nav" href={detailHref(prev.slug)} rel="prev">
+            <span class="font-pixel text-[9px] text-secondary">
+              ◀ <T v={ui.prev} />
+            </span>
+            <span class="font-pixel text-[12px] sm:text-sm text-primary-fixed leading-relaxed">
+              {prev.project.title}
+            </span>
+          </a>
+          <a class="pd-nav sm:items-end sm:text-right" href={detailHref(next.slug)} rel="next">
+            <span class="font-pixel text-[9px] text-secondary">
+              <T v={ui.next} /> ▶
+            </span>
+            <span class="font-pixel text-[12px] sm:text-sm text-primary-fixed leading-relaxed">
+              {next.project.title}
+            </span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  article :focus-visible {
+    outline: 3px solid #ffd23f;
+    outline-offset: 3px;
+  }
+
+  /* Etiquetas: como los filtros de la portada */
+  .pd-tag {
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    padding: 8px 10px 7px;
+    background: var(--color-surface-container);
+    color: var(--color-tertiary-fixed);
+    box-shadow: inset 0 0 0 2px var(--color-outline-variant);
+  }
+
+  /* Botón principal (tienda): el amarillo de MORE DETAILS */
+  .pd-btn {
+    display: inline-block;
+    padding: 9px 24px 8px;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    color: var(--color-surface-container-lowest);
+    background: #ffd23f;
+    box-shadow:
+      inset -3px -3px 0 #c99a12,
+      inset 3px 3px 0 #ffe98a,
+      4px 4px 0 #000;
+    transition:
+      background-color 0.12s steps(2),
+      translate 0.12s steps(2),
+      box-shadow 0.12s steps(2);
+  }
+  .pd-btn:hover {
+    background: #ffe36b;
+    translate: -2px -2px;
+    box-shadow:
+      inset -3px -3px 0 #d9a91a,
+      inset 3px 3px 0 #fff4c2,
+      6px 6px 0 #000;
+  }
+  .pd-btn:active {
+    translate: 2px 2px;
+    box-shadow:
+      inset 3px 3px 0 #c99a12,
+      2px 2px 0 #000;
+  }
+
+  .pd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: var(--font-body-md);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    color: var(--color-on-surface);
+  }
+  .pd-list li {
+    display: flex;
+    gap: 8px;
+  }
+  .pd-list li::before {
+    content: '▶';
+    flex-shrink: 0;
+    font-size: 10px;
+    color: #ffd23f;
+  }
+
+  /* Reto: franja de color arriba de cada panel */
+  .pd-panel {
+    border-top-width: 8px;
+  }
+  .pd-panel.is-obstacle {
+    border-top-color: var(--color-error-container);
+  }
+  .pd-panel.is-obstacle .pd-panel-title {
+    color: var(--color-error);
+  }
+  .pd-panel.is-solution {
+    border-top-color: var(--color-secondary-container);
+  }
+  .pd-panel.is-solution .pd-panel-title {
+    color: var(--color-secondary);
+  }
+
+  .pd-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-space-lg);
+  }
+
+  .pd-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--spacing-space-lg);
+    background: var(--color-surface-container);
+    border: 4px solid var(--color-outline-variant);
+    box-shadow: 4px 4px 0 0 var(--color-surface-container-lowest);
+    transition:
+      border-color 0.12s steps(2),
+      translate 0.12s steps(2);
+  }
+  .pd-nav:hover {
+    border-color: var(--color-tertiary);
+    translate: 0 -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-btn,
+    .pd-nav {
+      transition: none;
+    }
+  }
+</style>

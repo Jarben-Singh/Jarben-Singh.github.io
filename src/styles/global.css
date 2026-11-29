@@ -137,6 +137,10 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+    /* Con html en 'visible', el overflow del body pasa a la ventana y el body
+       deja de recortar: los cristales de las esquinas ensanchaban la página
+       en móvil. Así la ventana toma el de html y el body recorta lo suyo. */
+    overflow-x: clip;
   }
   body {
     overflow-x: clip;
@@ -148,6 +152,16 @@
 html:not([lang="es"]) [data-lang="es"],
 html[lang="es"] [data-lang="en"] {
   display: none !important;
+}
+
+/* Dato pendiente ('[PENDIENTE]' en src/data/proyectos/*.ts): se ve a propósito
+   hasta que se complete. */
+.pending {
+  padding: 0 4px;
+  color: var(--color-tertiary-fixed);
+  background: rgb(114 75 107 / 0.35);
+  outline: 1px dashed var(--color-tertiary);
+  outline-offset: -1px;
 }
 
 ::-webkit-scrollbar {

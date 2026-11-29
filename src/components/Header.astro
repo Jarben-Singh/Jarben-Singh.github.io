@@ -2,12 +2,19 @@
 import { profile } from '../data/projects';
 import T from './T.astro';
 
+interface Props {
+  /** Enlace marcado como activo al cargar (ninguno si se omite). En la portada lo actualiza el scroll. */
+  current?: 'about' | 'projects' | 'contact';
+}
+
+const { current } = Astro.props;
 const base = import.meta.env.BASE_URL;
-// En el orden de la página. El activo lo marca el script según el scroll.
+// En el orden de la portada. Llevan la ruta de la portada para que también
+// funcionen desde otras páginas (p. ej. /proyectos/<slug>/).
 const links = [
-  { label: { en: 'ABOUT', es: 'SOBRE MÍ' }, href: '#about' },
-  { label: { en: 'PROJECTS', es: 'PROYECTOS' }, href: '#project-grid' },
-  { label: { en: 'CONTACT', es: 'CONTACTO' }, href: '#contact' },
+  { id: 'about', label: { en: 'ABOUT', es: 'SOBRE MÍ' }, href: `${base}#about` },
+  { id: 'projects', label: { en: 'PROJECTS', es: 'PROYECTOS' }, href: `${base}#project-grid` },
+  { id: 'contact', label: { en: 'CONTACT', es: 'CONTACTO' }, href: `${base}#contact` },
 ];
 ---
 
@@ -21,7 +28,7 @@ const links = [
       <img alt="JD Retro Pixel Logo" class="h-8 w-auto object-contain" src={`${base}img/logo/logo.png`} />
       <a
         class="font-pixel text-[11px] md:text-[13px] tracking-wider text-primary-fixed hover:text-tertiary transition-colors uppercase"
-        href="#"
+        href={base}
       >
         {profile.name}
       </a>
@@ -29,8 +36,8 @@ const links = [
 
     <nav class="site-nav hidden md:flex items-center gap-6 lg:gap-8 font-label-md text-label-md">
       {
-        links.map((link, i) => (
-          <a href={link.href} data-nav aria-current={i === 0 ? 'true' : undefined}>
+        links.map((link) => (
+          <a href={link.href} data-nav aria-current={link.id === current ? 'true' : undefined}>
             <T v={link.label} />
           </a>
         ))
@@ -123,8 +130,11 @@ const links = [
   // scroll hasta que termine, para que el resaltado no parpadee.
   let lockUntil = 0;
 
+  // Los enlaces apuntan a la portada: solo ahí el scroll decide el activo.
+  const onHome = navLinks.some((a) => a.pathname === location.pathname);
+
   const spy = () => {
-    if (performance.now() < lockUntil) return;
+    if (!onHome || performance.now() < lockUntil) return;
     const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
     const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     let active = 0;
@@ -151,16 +161,19 @@ const links = [
     lockUntil = 0;
     spy();
   });
-  addEventListener('resize', spy);
+  // En otras páginas se queda el activo que viene marcado desde el servidor.
+  if (onHome) {
+    addEventListener('resize', spy);
 
-  navLinks.forEach((a, i) =>
-    a.addEventListener('click', () => {
-      setActive(i);
-      lockUntil = performance.now() + 1200; // respaldo si no hay 'scrollend'
-    }),
-  );
+    navLinks.forEach((a, i) =>
+      a.addEventListener('click', () => {
+        setActive(i);
+        lockUntil = performance.now() + 1200; // respaldo si no hay 'scrollend'
+      }),
+    );
 
-  spy();
+    spy();
+  }
 
   // Cambio EN/ES: actualiza <html lang> (global.css muestra el texto que
   // corresponde) y guarda la elección para la próxima visita.

@@ -1,6 +1,7 @@
 ---
 import Crystal from './Crystal.astro';
 import { projects, platforms, tech, type Localized, type Platform } from '../data/projects';
+import { detailHref } from '../data/projectDetails';
 import T from './T.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -201,12 +202,11 @@ const antenna = [
                             <T v={ui.locked} />
                           </span>
                         ) : (
-                          <a
-                            href={p.href}
-                            class="more-btn"
-                          >
-                            <T v={ui.more} /> ▶
-                          </a>
+                          p.slug && (
+                            <a href={detailHref(p.slug)} class="more-btn">
+                              <T v={ui.more} /> ▶
+                            </a>
+                          )
                         )}
                       </div>
                     </div>

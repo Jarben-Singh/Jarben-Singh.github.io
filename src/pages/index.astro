@@ -2,12 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectSelector from '../components/ProjectSelector.astro';
+import ContactForm from '../components/ContactForm.astro';
 ---
 
-<Layout>
+<Layout navCurrent="about">
   <div class="flex flex-col w-full" data-sky>
     <Hero />
 
     <ProjectSelector />
+
+    <ContactForm />
   </div>
 </Layout>

@@ -1,0 +1,418 @@
+---
+// Sección de contacto de la portada: formulario que envía el mensaje al
+// correo mediante Web3Forms (configuración en data/contact.ts).
+// La validación y los mensajes de estado están en EN y ES; el visitante se
+// queda en la página al enviar.
+import Crystal from './Crystal.astro';
+import T from './T.astro';
+import { contactForm } from '../data/contact';
+import { profile, type Localized } from '../data/projects';
+
+const keyPending = !contactForm.web3formsKey || contactForm.web3formsKey.includes('[PENDIENTE]');
+if (keyPending) {
+  console.warn('[PENDIENTE] contacto: web3formsKey en src/data/contact.ts (mientras tanto se usa mailto)');
+}
+
+const ui = {
+  heading: { en: 'SEND A MESSAGE', es: 'ENVÍAME UN MENSAJE' },
+  intro: {
+    en: 'Have a project, an opportunity or a question? Write to me and I will get back to you by email.',
+    es: '¿Tienes un proyecto, una oportunidad o una pregunta? Escríbeme y te respondo por correo.',
+  },
+  orEmail: { en: 'Or write directly to', es: 'O escribe directo a' },
+  name: { en: 'Name', es: 'Nombre' },
+  email: { en: 'Email', es: 'Correo' },
+  subject: { en: 'Subject', es: 'Asunto' },
+  optional: { en: '(optional)', es: '(opcional)' },
+  message: { en: 'Message', es: 'Mensaje' },
+  send: { en: 'SEND', es: 'ENVIAR' },
+  sending: { en: 'SENDING…', es: 'ENVIANDO…' },
+} satisfies Record<string, Localized<string>>;
+
+// Errores por campo (se muestran bajo el campo al validar).
+const errors = {
+  name: { en: 'Please write your name.', es: 'Escribe tu nombre.' },
+  email: { en: 'Please write a valid email.', es: 'Escribe un correo válido.' },
+  message: {
+    en: 'Please write a message (at least 10 characters).',
+    es: 'Escribe un mensaje (al menos 10 caracteres).',
+  },
+} satisfies Record<string, Localized<string>>;
+
+// Estados después de enviar.
+const status = {
+  sent: {
+    en: 'Message sent! Thanks for writing, I will reply soon.',
+    es: '¡Mensaje enviado! Gracias por escribir, te respondo pronto.',
+  },
+  error: {
+    en: `The message could not be sent. Please try again or write to ${profile.email}.`,
+    es: `No se pudo enviar el mensaje. Inténtalo de nuevo o escribe a ${profile.email}.`,
+  },
+  mailto: {
+    en: 'Opening your email app with the message…',
+    es: 'Abriendo tu app de correo con el mensaje…',
+  },
+} satisfies Record<string, Localized<string>>;
+
+const field =
+  'w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md px-3 py-2.5 border-2 border-outline-variant';
+const label = 'font-label-md text-label-md text-secondary uppercase';
+---
+
+<section id="contact" class="w-full mt-12" aria-labelledby="ct-title" data-sky>
+  <div
+    class="relative bg-surface-container border-4 border-outline-variant shadow-[4px_4px_0px_0px_#01043e] p-4 flex items-center gap-3"
+  >
+    <Crystal corner="tr" />
+    <div
+      class="w-7 h-7 bg-tertiary border-2 border-surface-container-lowest flex items-center justify-center shrink-0 shadow-[2px_2px_0_#01043e]"
+    >
+      <span class="font-pixel text-[10px] text-surface-container-lowest font-bold animate-pulse">@</span>
+    </div>
+    <h2 id="ct-title" class="font-pixel text-sm sm:text-base text-primary-fixed tracking-wide">
+      <T v={ui.heading} />
+    </h2>
+  </div>
+
+  <div class="ct-layout mt-8" data-sky>
+    <div class="ct-intro flex flex-col gap-4" data-sky>
+      <p class="font-body-md text-body-md text-[#f1eaff] max-w-sm">
+        <T v={ui.intro} />
+      </p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">
+        <T v={ui.orEmail} />{' '}
+        <a class="text-tertiary-fixed underline underline-offset-4 hover:text-tertiary" href={`mailto:${profile.email}`}
+          >{profile.email}</a
+        >
+      </p>
+    </div>
+
+    <form
+      class="ct-form bg-surface-container border-4 border-outline-variant shadow-[4px_4px_0_#01043e] p-space-lg flex flex-col gap-5"
+      data-contact-form
+      data-endpoint={keyPending ? undefined : contactForm.endpoint}
+      data-key={keyPending ? undefined : contactForm.web3formsKey}
+      data-from-name={contactForm.fromName}
+      data-mailto={profile.email}
+      novalidate
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="flex flex-col gap-2">
+          <label class={label} for="ct-name"><T v={ui.name} /></label>
+          <input
+            class={field}
+            id="ct-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            maxlength="100"
+            aria-describedby="ct-name-err"
+          />
+          <p class="ct-err" id="ct-name-err" data-err="name" hidden><T v={errors.name} /></p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class={label} for="ct-email"><T v={ui.email} /></label>
+          <input
+            class={field}
+            id="ct-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            maxlength="200"
+            aria-describedby="ct-email-err"
+          />
+          <p class="ct-err" id="ct-email-err" data-err="email" hidden><T v={errors.email} /></p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class={label} for="ct-subject">
+          <T v={ui.subject} />{' '}
+          <span class="normal-case text-outline font-normal"><T v={ui.optional} /></span>
+        </label>
+        <input class={field} id="ct-subject" name="subject" type="text" maxlength="150" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class={label} for="ct-message"><T v={ui.message} /></label>
+        <textarea
+          class={`${field} resize-y min-h-36`}
+          id="ct-message"
+          name="message"
+          rows="6"
+          required
+          minlength="10"
+          maxlength="5000"
+          aria-describedby="ct-message-err"></textarea>
+        <p class="ct-err" id="ct-message-err" data-err="message" hidden><T v={errors.message} /></p>
+      </div>
+
+      <!-- Trampa para bots (Web3Forms): las personas no la ven ni la llenan -->
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="ct-send" data-send>
+          <span data-idle><T v={ui.send} /> ▶</span>
+          <span data-busy hidden><T v={ui.sending} /></span>
+        </button>
+        <div role="status" aria-live="polite" class="ct-status font-body-sm text-body-sm">
+          <p data-status="sent" class="text-[#7ee0b8]" hidden><T v={status.sent} /></p>
+          <p data-status="error" class="text-error" hidden><T v={status.error} /></p>
+          <p data-status="mailto" class="text-on-surface-variant" hidden><T v={status.mailto} /></p>
+        </div>
+      </div>
+    </form>
+
+    <!-- Va después del formulario para que en móvil quede abajo, junto al footer -->
+    <img
+      class="ct-pom"
+      src={`${import.meta.env.BASE_URL}img/pom/PomPixel-borde.png`}
+      alt="PomPixel"
+      width="128"
+      height="128"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+</section>
+
+<style>
+  #contact :focus-visible {
+    outline: 3px solid #ffd23f;
+    outline-offset: 3px;
+  }
+
+  /* Texto e intro a la izquierda, formulario a la derecha (como estante + tele) */
+  /* Escritorio: intro arriba y PomPixel abajo a la izquierda, formulario a la
+     derecha. Móvil: intro, formulario y PomPixel al final. */
+  .ct-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'intro form'
+      'pom form';
+    column-gap: 24px;
+    row-gap: 24px;
+    align-items: start;
+  }
+  .ct-intro {
+    grid-area: intro;
+  }
+  .ct-form {
+    grid-area: form;
+  }
+  @media (max-width: 1023px) {
+    .ct-layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      grid-template-areas: 'intro' 'form' 'pom';
+    }
+  }
+
+  /* Pixel art 128×128: escala entera (×2 / ×3) para que los píxeles queden
+     nítidos. Los pies bajan hasta meterse detrás del footer, que se pinta
+     encima: el margen negativo cruza los 64px entre la sección y el footer
+     (24px de la portada + 40px de margen del footer) más --pom-hide, la parte
+     de los pies que queda oculta. */
+  .ct-pom {
+    --pom-hide: 16px;
+    grid-area: pom;
+    align-self: end;
+    justify-self: center;
+    width: 256px;
+    height: auto;
+    image-rendering: pixelated;
+    margin-bottom: calc(-64px - var(--pom-hide));
+    pointer-events: none;
+  }
+  @media (min-width: 1024px) {
+    .ct-pom {
+      justify-self: start;
+      width: 384px;
+    }
+  }
+
+  .ct-form input,
+  .ct-form textarea {
+    transition: border-color 0.12s steps(2);
+  }
+  .ct-form input:hover,
+  .ct-form textarea:hover {
+    border-color: var(--color-outline);
+  }
+  .ct-form input:focus,
+  .ct-form textarea:focus {
+    border-color: var(--color-tertiary);
+  }
+  .ct-form [aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+  .ct-err {
+    font-family: var(--font-body-sm);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    color: var(--color-error);
+  }
+  .ct-err::before {
+    content: '✖ ';
+  }
+
+  /* Botón ENVIAR: el amarillo de MORE DETAILS */
+  .ct-send {
+    display: inline-block;
+    padding: 9px 28px 8px;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    color: var(--color-surface-container-lowest);
+    background: #ffd23f;
+    box-shadow:
+      inset -3px -3px 0 #c99a12,
+      inset 3px 3px 0 #ffe98a,
+      4px 4px 0 #000;
+    cursor: pointer;
+    transition:
+      background-color 0.12s steps(2),
+      translate 0.12s steps(2),
+      box-shadow 0.12s steps(2);
+  }
+  .ct-send:hover:not(:disabled) {
+    background: #ffe36b;
+    translate: -2px -2px;
+    box-shadow:
+      inset -3px -3px 0 #d9a91a,
+      inset 3px 3px 0 #fff4c2,
+      6px 6px 0 #000;
+  }
+  .ct-send:active:not(:disabled) {
+    translate: 2px 2px;
+    box-shadow:
+      inset 3px 3px 0 #c99a12,
+      2px 2px 0 #000;
+  }
+  .ct-send:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+  .ct-status {
+    flex: 1 1 220px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-send,
+    .ct-form input,
+    .ct-form textarea {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
+    const idle = form.querySelector<HTMLElement>('[data-idle]')!;
+    const busy = form.querySelector<HTMLElement>('[data-busy]')!;
+    const statuses = [...form.querySelectorAll<HTMLElement>('[data-status]')];
+    const fields = ['name', 'email', 'message'] as const;
+    const input = (name: string) =>
+      form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+
+    const showStatus = (which?: string) =>
+      statuses.forEach((s) => (s.hidden = s.dataset.status !== which));
+
+    // Valida un campo con las reglas del HTML (required, type=email, minlength)
+    // y muestra u oculta su error. trim() evita mensajes de puros espacios.
+    const validate = (name: (typeof fields)[number]) => {
+      const el = input(name);
+      const err = form.querySelector<HTMLElement>(`[data-err="${name}"]`)!;
+      const value = el.value.trim();
+      const minlength = Number(el.getAttribute('minlength') ?? 0);
+      const ok = el.checkValidity() && value.length > 0 && value.length >= minlength;
+      el.setAttribute('aria-invalid', String(!ok));
+      err.hidden = ok;
+      return ok;
+    };
+
+    // Tras el primer error, el campo se revalida mientras se escribe.
+    fields.forEach((name) =>
+      input(name).addEventListener('input', () => {
+        if (input(name).getAttribute('aria-invalid') === 'true') validate(name);
+      }),
+    );
+
+    const setBusy = (on: boolean) => {
+      send.disabled = on;
+      idle.hidden = on;
+      busy.hidden = !on;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showStatus();
+      const results = fields.map(validate);
+      if (results.includes(false)) {
+        input(fields[results.indexOf(false)]).focus();
+        return;
+      }
+
+      const data = {
+        name: input('name').value.trim(),
+        email: input('email').value.trim(),
+        subject: input('subject').value.trim(),
+        message: input('message').value.trim(),
+      };
+      const subject = data.subject || `Portfolio: ${data.name}`;
+
+      // Trampa para bots marcada: se finge éxito y no se envía nada.
+      if ((input('botcheck') as HTMLInputElement).checked) {
+        form.reset();
+        showStatus('sent');
+        return;
+      }
+
+      // Sin clave de Web3Forms: se abre la app de correo con el mensaje.
+      if (!form.dataset.endpoint || !form.dataset.key) {
+        const body = `${data.message}\n\n— ${data.name} <${data.email}>`;
+        showStatus('mailto');
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      setBusy(true);
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 15000);
+      try {
+        const res = await fetch(form.dataset.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: form.dataset.key,
+            from_name: form.dataset.fromName,
+            subject,
+            name: data.name,
+            email: data.email,
+            message: data.message,
+            botcheck: false,
+          }),
+          signal: abort.signal,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message ?? `HTTP ${res.status}`);
+        form.reset();
+        fields.forEach((name) => input(name).removeAttribute('aria-invalid'));
+        showStatus('sent');
+      } catch (err) {
+        console.warn('Contact form:', err);
+        showStatus('error');
+      } finally {
+        clearTimeout(timer);
+        setBusy(false);
+      }
+    });
+  }
+</script>

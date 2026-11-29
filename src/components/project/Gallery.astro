@@ -1,0 +1,440 @@
+---
+// Galería de la página de detalle: visor 16:9, flechas, pie de imagen y
+// miniaturas. Admite imagen o video. Con el foco dentro de la galería:
+// ← → cambian de elemento, Inicio/Fin van al primero/último.
+// Las capturas se ajustan sin recorte (object-fit: contain), así las
+// verticales se ven completas. Un elemento sin archivo (o con [PENDIENTE])
+// se dibuja como marcador.
+import type { GalleryItem } from '../../data/projectDetails';
+import { isPending } from '../../data/projectDetails';
+import T from '../T.astro';
+
+interface Props {
+  items: GalleryItem[];
+  /** id del título de la sección (nombre accesible de la galería). */
+  labelledby: string;
+}
+
+const { items, labelledby } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const many = items.length > 1;
+
+const slides = items.map((it, i) => ({
+  ...it,
+  n: String(i + 1).padStart(2, '0'),
+  file: it.src && !isPending(it.src) ? `${base}${it.src}` : undefined,
+  poster: it.poster && !isPending(it.poster) ? `${base}${it.poster}` : undefined,
+}));
+
+const ui = {
+  prev: { en: 'Previous', es: 'Anterior' },
+  next: { en: 'Next', es: 'Siguiente' },
+  show: { en: 'Show item', es: 'Ver elemento' },
+  missing: { en: 'Screenshot', es: 'Captura' },
+  of: { en: 'of', es: 'de' },
+};
+---
+
+<div
+  class="gallery"
+  data-gallery
+  tabindex="0"
+  role="region"
+  aria-roledescription="carousel"
+  aria-labelledby={labelledby}
+>
+  <div class="g-stage">
+    {
+      slides.map((s, i) => (
+        <div
+          class="g-slide"
+          data-slide
+          hidden={i !== 0}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} / ${slides.length}`}
+        >
+          {s.file && s.type === 'video' ? (
+            <video
+              src={s.file}
+              poster={s.poster}
+              controls
+              preload="metadata"
+              playsinline
+              aria-label={s.alt.en}
+              data-alt-es={s.alt.es}
+              data-alt-en={s.alt.en}
+            />
+          ) : s.file ? (
+            <>
+              <img
+                src={s.file}
+                alt={s.alt.en}
+                data-lang="en"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <img
+                src={s.file}
+                alt={s.alt.es}
+                data-lang="es"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </>
+          ) : (
+            <div class="g-placeholder">
+              <span class="sr-only">
+                <T v={s.alt} />
+              </span>
+              <span class="pending" aria-hidden="true">
+                [PENDIENTE]
+              </span>
+              <span class="g-ph-sub" aria-hidden="true">
+                <T v={ui.missing} /> {s.n}
+              </span>
+            </div>
+          )}
+        </div>
+      ))
+    }
+
+    {
+      many && (
+        <>
+          <button type="button" class="g-arrow g-prev" data-prev>
+            <span aria-hidden="true">◀</span>
+            <span class="sr-only">
+              <T v={ui.prev} />
+            </span>
+          </button>
+          <button type="button" class="g-arrow g-next" data-next>
+            <span aria-hidden="true">▶</span>
+            <span class="sr-only">
+              <T v={ui.next} />
+            </span>
+          </button>
+          <span class="g-count" aria-hidden="true" data-count>
+            01 / {String(slides.length).padStart(2, '0')}
+          </span>
+        </>
+      )
+    }
+  </div>
+
+  <div class="g-caption" aria-live="polite">
+    {
+      slides.map((s, i) => (
+        <p data-caption hidden={i !== 0}>
+          {many && (
+            <span class="sr-only">
+              {i + 1} <T v={ui.of} /> {slides.length}:{' '}
+            </span>
+          )}
+          <T v={s.caption} />
+        </p>
+      ))
+    }
+  </div>
+
+  {
+    many && (
+      <div class="g-thumbs" role="group" aria-label="Thumbnails / Miniaturas">
+        {slides.map((s, i) => (
+          <button type="button" class="g-thumb" data-thumb aria-current={i === 0 ? 'true' : undefined}>
+            {s.file && s.type !== 'video' ? (
+              <img src={s.file} alt="" loading="lazy" decoding="async" />
+            ) : s.poster ? (
+              <img src={s.poster} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <span class="g-thumb-ph" aria-hidden="true">
+                {s.n}
+              </span>
+            )}
+            {s.type === 'video' && (
+              <span class="g-thumb-play material-symbols-outlined" aria-hidden="true">
+                play_arrow
+              </span>
+            )}
+            <span class="sr-only">
+              <T v={ui.show} /> {i + 1}: <T v={s.caption} />
+            </span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .gallery {
+    --star: #ffd23f;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .gallery:focus-visible,
+  .gallery :focus-visible {
+    outline: 3px solid var(--star);
+    outline-offset: 3px;
+  }
+
+  /* Visor: 16:9, fondo negro con borde como la pantalla de la tele */
+  .g-stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 4px solid var(--color-outline-variant);
+    box-shadow: 4px 4px 0 0 var(--color-surface-container-lowest);
+    overflow: hidden;
+  }
+  .g-slide {
+    position: absolute;
+    inset: 0;
+  }
+  .g-slide[hidden] {
+    display: none;
+  }
+  /* Sin recorte: la imagen ocupa exactamente el visor y `contain` la ajusta
+     dentro, así una captura vertical se ve completa con bandas a los lados. */
+  .g-slide img,
+  .g-slide video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .g-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--font-pixel);
+    font-size: clamp(9px, 1.6vw, 13px);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgb(223 224 255 / 0.06) 0 2px,
+        transparent 2px 5px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        var(--color-surface-container) 0 2px,
+        var(--color-surface-container-lowest) 2px 6px
+      );
+  }
+  .g-placeholder .pending {
+    padding: 8px 12px 6px;
+  }
+  .g-ph-sub {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    color: var(--color-on-surface-variant);
+  }
+
+  /* Flechas: botones pixel sobre el visor */
+  .g-arrow {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    color: var(--star);
+    background: rgb(0 0 0 / 0.78);
+    box-shadow:
+      inset 0 0 0 2px var(--color-outline-variant),
+      3px 3px 0 #000;
+    cursor: pointer;
+    transition:
+      color 0.12s steps(2),
+      box-shadow 0.12s steps(2);
+  }
+  .g-arrow:hover {
+    color: #fff;
+    box-shadow:
+      inset 0 0 0 2px var(--star),
+      3px 3px 0 #000;
+  }
+  .g-arrow:active {
+    translate: 2px calc(-50% + 2px);
+  }
+  .g-prev {
+    left: 10px;
+  }
+  .g-next {
+    right: 10px;
+  }
+  .g-count {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 6px 3px;
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    color: var(--star);
+    background: rgb(0 0 0 / 0.78);
+    box-shadow: 3px 3px 0 #000;
+  }
+
+  .g-caption p {
+    font-family: var(--font-label-md);
+    font-size: var(--text-label-lg);
+    line-height: var(--text-label-lg--line-height);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-on-surface);
+  }
+  .g-caption p::before {
+    content: '▶ ';
+    color: var(--color-tertiary);
+  }
+
+  /* Miniaturas: la activa con borde amarillo y levantada */
+  .g-thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 4px 8px;
+    scrollbar-width: none;
+  }
+  .g-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 112px;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    background: #000;
+    box-shadow:
+      inset 0 0 0 2px var(--color-outline-variant),
+      3px 3px 0 var(--color-surface-container-lowest);
+    cursor: pointer;
+    opacity: 0.6;
+    transition:
+      opacity 0.12s steps(2),
+      translate 0.12s steps(2);
+  }
+  .g-thumb:hover {
+    opacity: 0.9;
+  }
+  .g-thumb[aria-current='true'] {
+    opacity: 1;
+    translate: 0 -3px;
+    box-shadow:
+      inset 0 0 0 3px var(--star),
+      3px 3px 0 #000;
+  }
+  .g-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    padding: 2px;
+  }
+  .g-thumb[aria-current='true'] img {
+    padding: 3px;
+  }
+  .g-thumb-ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    color: var(--color-on-surface-variant);
+    background: var(--color-surface-container);
+  }
+  .g-thumb-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  @media (max-width: 639px) {
+    .g-arrow {
+      width: 32px;
+      height: 32px;
+      font-size: 10px;
+    }
+    .g-thumb {
+      width: 88px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .g-thumb,
+    .g-arrow {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const slides = [...g.querySelectorAll<HTMLElement>('[data-slide]')];
+    const captions = [...g.querySelectorAll<HTMLElement>('[data-caption]')];
+    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+    const count = g.querySelector<HTMLElement>('[data-count]');
+    const total = String(slides.length).padStart(2, '0');
+    let current = 0;
+
+    // El aria-label del video sigue al idioma activo.
+    const syncVideoLabels = () => {
+      const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+      g.querySelectorAll<HTMLVideoElement>('video').forEach((v) => {
+        v.setAttribute('aria-label', (lang === 'es' ? v.dataset.altEs : v.dataset.altEn) ?? '');
+      });
+    };
+    syncVideoLabels();
+    new MutationObserver(syncVideoLabels).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang'],
+    });
+
+    const show = (i: number) => {
+      const n = slides.length;
+      const next = ((i % n) + n) % n; // con vuelta al principio/final
+      if (next === current) return;
+      slides[current].querySelector('video')?.pause();
+      current = next;
+      slides.forEach((s, k) => (s.hidden = k !== current));
+      captions.forEach((c, k) => (c.hidden = k !== current));
+      thumbs.forEach((t, k) => {
+        if (k === current) t.setAttribute('aria-current', 'true');
+        else t.removeAttribute('aria-current');
+      });
+      thumbs[current]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (count) count.textContent = `${String(current + 1).padStart(2, '0')} / ${total}`;
+    };
+
+    g.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1));
+    g.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+    thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+
+    g.addEventListener('keydown', (e) => {
+      // Dentro de un video las flechas siguen siendo de sus controles.
+      if ((e.target as HTMLElement).closest('video')) return;
+      const to: Record<string, number> = {
+        ArrowLeft: current - 1,
+        ArrowRight: current + 1,
+        Home: 0,
+        End: slides.length - 1,
+      };
+      if (!(e.key in to) || slides.length < 2) return;
+      e.preventDefault();
+      show(to[e.key]);
+    });
+  });
+</script>

@@ -8,6 +8,10 @@ interface Props {
 }
 
 const { v } = Astro.props;
+// Los datos pendientes ('[PENDIENTE]', ver data/projectDetails.ts) se resaltan.
+const cls = (s: string) => (s.includes('[PENDIENTE]') ? 'pending' : undefined);
 ---
 
-<span data-lang="en">{v.en}</span><span data-lang="es">{v.es}</span>
+<span data-lang="en" class={cls(v.en)}>{v.en}</span><span data-lang="es" class={cls(v.es)}
+  >{v.es}</span
+>

@@ -20,9 +20,12 @@ const floaters = [
 interface Props {
   title?: string;
   description?: string;
+  /** Enlace del navbar marcado como activo (ver Header.astro). */
+  navCurrent?: 'about' | 'projects' | 'contact';
 }
 
 const {
+  navCurrent,
   title = 'Jared Delgado | Full-Stack Developer',
   description = 'Portafolio de Jared Delgado, estudiante de Ingeniería de Software en CETYS Universidad, Ensenada, México.',
 } = Astro.props;
@@ -78,7 +81,7 @@ const base = import.meta.env.BASE_URL;
   <body
     class="bg-surface-container-lowest font-body-md text-on-surface antialiased selection:bg-tertiary-fixed selection:text-surface-container-lowest min-h-screen relative overflow-x-clip"
   >
-    <Header />
+    <Header current={navCurrent} />
     <div class="crystal-margins" aria-hidden="true">
       {
         floaters.map((f, i) => (

@@ -46,7 +46,11 @@ export interface Project {
   features: Localized<string[]>;
   /** Tecnologías: sus íconos van junto al título en la tele. */
   stack: Tech[];
-  href?: string;
+  /**
+   * Identificador de la página de detalle (/proyectos/<slug>/). Debe existir
+   * src/data/proyectos/<slug>.ts. Sin slug no hay botón MORE DETAILS.
+   */
+  slug?: string;
   locked?: boolean;
 }
 
@@ -75,7 +79,7 @@ export const projects: Project[] = [
       ],
     },
     stack: ['react', 'typescript'],
-    href: '#',
+    slug: 'focus-focus',
   },
   {
     title: 'SNES Tetris',
@@ -102,7 +106,7 @@ export const projects: Project[] = [
       ],
     },
     stack: ['asm'],
-    href: '#',
+    slug: 'snes-tetris',
   },
   {
     title: 'Rancho Delgado',
@@ -128,7 +132,7 @@ export const projects: Project[] = [
       ],
     },
     stack: ['react', 'java', 'springBoot', 'postgres'],
-    href: '#',
+    slug: 'rancho-delgado',
   },
   {
     title: 'ENSAGUA',
@@ -154,7 +158,7 @@ export const projects: Project[] = [
       ],
     },
     stack: ['html', 'java', 'springBoot', 'postgres'],
-    href: '#',
+    slug: 'ensagua',
   },
   {
     title: 'Socotlalli',
@@ -180,7 +184,7 @@ export const projects: Project[] = [
       ],
     },
     stack: ['python', 'react', 'typescript'],
-    href: '#',
+    slug: 'socotlalli',
   },
   {
     title: 'Classified',
