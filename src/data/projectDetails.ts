@@ -44,7 +44,8 @@ export interface ProjectDetail {
   /** Ficha junto al encabezado. */
   facts?: {
     role?: Localized<string>;
-    team?: Localized<string>;
+    /** Texto, o lista de integrantes con enlace a su perfil. */
+    team?: Localized<string> | { name: string; url: string }[];
     platform?: Localized<string>;
     launch?: Localized<string>;
   };
@@ -56,10 +57,6 @@ export interface ProjectDetail {
   /** Funciones clave. Si se omite: `features` de projects.ts. */
   features?: Localized<string[]>;
   tools?: { name: Text; use: Localized<string> }[];
-  challenge?: {
-    obstacle?: Localized<string>;
-    solution?: Localized<string>;
-  };
   results?: { value: Text; label: Localized<string> }[];
 }
 
