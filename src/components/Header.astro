@@ -27,15 +27,14 @@ const links = pageLinks ?? [
   <div
     class="h-20 max-w-[1280px] mx-auto px-margin-mobile md:px-gutter flex items-center justify-between gap-space-sm"
   >
-    <div class="flex items-center gap-3 shrink-0">
-      <img alt="JD Retro Pixel Logo" class="h-8 w-auto object-contain" src={`${base}img/logo/logo.png`} />
-      <a
-        class="font-pixel text-[11px] md:text-[13px] tracking-wider text-primary-fixed hover:text-tertiary transition-colors uppercase"
-        href={base}
+    <a class="group flex items-center gap-3 shrink-0" href={base}>
+      <img alt="" class="h-8 w-auto object-contain" src={`${base}img/logo/logo.png`} />
+      <span
+        class="font-pixel text-[11px] md:text-[13px] tracking-wider text-primary-fixed group-hover:text-tertiary transition-colors uppercase"
       >
         {profile.name}
-      </a>
-    </div>
+      </span>
+    </a>
 
     <nav class="site-nav hidden md:flex items-center gap-3 lg:gap-8 font-label-md text-[11px] lg:text-label-md">
       {
