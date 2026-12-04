@@ -8,45 +8,61 @@ export default {
     en: 'A productivity app made by students, for students, to fight procrastination.',
   },
   links: {
-    store: { label: 'App Store', url: '[PENDIENTE]' },
+    store: {
+      label: { es: 'Ver en AppStore', en: 'View on App Store' },
+      url: 'https://apps.apple.com/us/app/focus-focus/id6796113520',
+    },
     github: '[PENDIENTE]',
   },
   facts: {
-    role: { es: '[PENDIENTE]', en: '[PENDIENTE]' },
-    team: { es: '[PENDIENTE]', en: '[PENDIENTE]' },
+    role: { es: 'Desarrollador Principal', en: 'Lead Developer' },
+    team: { es: 'MindSpot', en: 'MindSpot' },
     platform: { es: 'iOS (React Native)', en: 'iOS (React Native)' },
     launch: { es: 'Octubre 2026 · App Store', en: 'October 2026 · App Store' },
   },
   gallery: [
     {
-      src: '[PENDIENTE]',
-      alt: { es: 'Pantalla de inicio de Focus Focus', en: 'Focus Focus home screen' },
-      caption: { es: 'Inicio', en: 'Home' },
+      src: 'img/focus-focus/preview-focus.webp',
+      alt: {
+        es: 'Ficha de Focus Focus en la App Store',
+        en: 'Focus Focus listing on the App Store',
+      },
+      caption: { es: 'Focus Focus en la App Store', en: 'Focus Focus on the App Store' },
     },
     {
-      src: '[PENDIENTE]',
-      alt: { es: 'Pantalla de rachas y gemas de Focus Focus', en: 'Focus Focus streaks and gems screen' },
-      caption: { es: 'Rachas y gemas', en: 'Streaks and gems' },
+      src: 'img/focus-focus/pantallas-1.webp',
+      alt: {
+        es: 'Pantallas de agenda del día, calendario y racha de Focus Focus',
+        en: 'Focus Focus daily agenda, calendar and streak screens',
+      },
+      caption: { es: 'Agenda, calendario y racha', en: 'Agenda, calendar and streak' },
     },
     {
-      src: '[PENDIENTE]',
-      alt: { es: 'Pantalla de puntaje de Focus Focus', en: 'Focus Focus score screen' },
-      caption: { es: 'Puntaje', en: 'Score' },
+      src: 'img/focus-focus/pantallas-2.webp',
+      alt: {
+        es: 'Pantallas de materias, "Tu yo del futuro" y retos de Focus Focus',
+        en: 'Focus Focus subjects, "Your future self" and challenges screens',
+      },
+      caption: { es: 'Materias, tu yo del futuro y retos', en: 'Subjects, your future self and challenges' },
     },
     {
-      src: '[PENDIENTE]',
-      alt: { es: 'Pantalla "Tu yo del futuro" de Focus Focus', en: 'Focus Focus "Your future self" screen' },
-      caption: { es: 'Tu yo del futuro', en: 'Your future self' },
-    },
-    {
-      src: '[PENDIENTE]',
-      alt: { es: 'Pantalla de retos de Focus Focus', en: 'Focus Focus challenges screen' },
-      caption: { es: 'Retos', en: 'Challenges' },
+      src: 'img/focus-focus/pantallas-3.webp',
+      alt: {
+        es: 'Fotos del equipo presentando Focus Focus en una exposición',
+        en: 'Photos of the team presenting Focus Focus at an expo',
+      },
+      caption: { es: 'Presentación del proyecto', en: 'Project showcase' },
     },
   ],
   about: {
-    problem: { es: '[PENDIENTE]', en: '[PENDIENTE]' },
-    contribution: { es: '[PENDIENTE]', en: '[PENDIENTE]' },
+    problem: {
+      es: 'Con base en una encuesta realizada en CETYS Universidad, nos dimos cuenta de que 7 de cada 10 estudiantes tienen problemas con la procrastinación, lo que provoca estrés académico y malas calificaciones.',
+      en: 'A survey at CETYS Universidad showed us that 7 out of 10 students struggle with procrastination, which leads to academic stress and poor grades.',
+    },
+    contribution: {
+      es: 'Desarrollé una aplicación en React Native, implementando una interfaz atractiva y funcionalidades de gamificación para retener al usuario y ayudar a crear hábitos.',
+      en: 'I developed the app in React Native, building an engaging interface and gamification features to retain users and help them build habits.',
+    },
   },
   features: {
     es: ['Rachas', 'Gemas', 'Puntaje con 6 parámetros ponderados', '"Tu yo del futuro"', 'Retos'],
@@ -82,13 +98,9 @@ export default {
       },
     },
   ],
-  challenge: {
-    obstacle: { es: '[PENDIENTE]', en: '[PENDIENTE]' },
-    solution: { es: '[PENDIENTE]', en: '[PENDIENTE]' },
-  },
   results: [
-    { value: '[PENDIENTE]', label: { es: '[PENDIENTE]', en: '[PENDIENTE]' } },
-    { value: '[PENDIENTE]', label: { es: '[PENDIENTE]', en: '[PENDIENTE]' } },
-    { value: '[PENDIENTE]', label: { es: '[PENDIENTE]', en: '[PENDIENTE]' } },
+    { value: { es: '1er Lugar', en: '1st Place' }, label: { es: 'Expoingeniería · Pre-Alpha', en: 'Expoingeniería · Pre-Alpha' } },
+    { value: { es: '2do Lugar', en: '2nd Place' }, label: { es: 'Expoingeniería · Alpha', en: 'Expoingeniería · Alpha' } },
+    { value: 'App Store', label: { es: 'Distribuida para iOS', en: 'Released for iOS' } },
   ],
 } satisfies ProjectDetail;

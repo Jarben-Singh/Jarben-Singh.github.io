@@ -1,17 +1,20 @@
 ---
 import { profile } from '../data/projects';
 import T from './T.astro';
+import type { Localized } from '../data/projects';
 
 interface Props {
-  /** Enlace marcado como activo al cargar (ninguno si se omite). En la portada lo actualiza el scroll. */
-  current?: 'about' | 'projects' | 'contact';
+  /** Enlace marcado como activo al cargar (ninguno si se omite). El scroll lo actualiza. */
+  current?: string;
+  /** Enlaces propios de la página, en el orden de sus secciones. Si se omiten: los de la portada. */
+  links?: { id: string; label: Localized<string>; href: string }[];
 }
 
-const { current } = Astro.props;
+const { current, links: pageLinks } = Astro.props;
 const base = import.meta.env.BASE_URL;
 // En el orden de la portada. Llevan la ruta de la portada para que también
-// funcionen desde otras páginas (p. ej. /proyectos/<slug>/).
-const links = [
+// funcionen desde otras páginas (p. ej. la 404).
+const links = pageLinks ?? [
   { id: 'about', label: { en: 'ABOUT', es: 'SOBRE MÍ' }, href: `${base}#about` },
   { id: 'projects', label: { en: 'PROJECTS', es: 'PROYECTOS' }, href: `${base}#project-grid` },
   { id: 'contact', label: { en: 'CONTACT', es: 'CONTACTO' }, href: `${base}#contact` },
@@ -34,7 +37,7 @@ const links = [
       </a>
     </div>
 
-    <nav class="site-nav hidden md:flex items-center gap-6 lg:gap-8 font-label-md text-label-md">
+    <nav class="site-nav hidden md:flex items-center gap-3 lg:gap-8 font-label-md text-[11px] lg:text-label-md">
       {
         links.map((link) => (
           <a href={link.href} data-nav aria-current={link.id === current ? 'true' : undefined}>
@@ -84,6 +87,7 @@ const links = [
      activo), así los enlaces no se mueven al cambiar la selección. */
   .site-nav a {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     gap: 4px;
     padding-block: 4px 2px;
@@ -130,7 +134,7 @@ const links = [
   // scroll hasta que termine, para que el resaltado no parpadee.
   let lockUntil = 0;
 
-  // Los enlaces apuntan a la portada: solo ahí el scroll decide el activo.
+  // El scroll solo decide el activo si los enlaces apuntan a esta página.
   const onHome = navLinks.some((a) => a.pathname === location.pathname);
 
   const spy = () => {
