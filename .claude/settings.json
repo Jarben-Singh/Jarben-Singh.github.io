@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Add-Type -AssemblyName System.Drawing; $i=[System.Drawing.Image]::FromFile\\(\\(Resolve-Path public/img/pom/PomPixel.png\\)\\); \"$\\($i.Width\\)x$\\($i.Height\\)\"; $i.Dispose\\(\\))",
+      "PowerShell(npm run build 2>&1)",
+      "Bash(node e2e-pom.mjs \"C:/Users/ADMIN/AppData/Local/Temp/claude/0cfbfd84d8c1d46d/153f4b12-4dff-438a-934b-32a9d272cc73/scratchpad/out\")",
+      "Bash(node e2e-hdr.mjs __TRACKED_VAR__/out)",
+      "PowerShell(Copy-Item 'C:\\\\Users\\\\ADMIN\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\0cfbfd84d8c1d46d\\\\153f4b12-4dff-438a-934b-32a9d272cc73\\\\scratchpad\\\\out\\\\PomPixel-borde.png' public/img/pom/PomPixel-borde.png)",
+      "Bash(npm run *)",
+      "Bash(node e2e-pom.mjs __TRACKED_VAR__/out)",
+      "Bash(git fetch *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(curl -s \"https://itunes.apple.com/search?term=focus+focus&entity=software&limit=25&country=mx\")",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\(0\\)\\).results.forEach\\(r=>console.log\\(r.trackName,'|',r.sellerName,'|',r.releaseDate,'|',r.trackViewUrl\\)\\)\")",
+      "Bash(node -e \"const s=require\\('sharp'\\);\\(async\\(\\)=>{for\\(const f of ['Pantallas 1.png','Pantallas 2.png','pantallas-1.webp','pantallas-2.webp']\\){const m=await s\\('public/img/focus-focus/'+f\\).metadata\\(\\);console.log\\(f,m.width,m.height\\)}}\\)\\(\\)\")",
+      "Bash(node -e \"require\\('sharp'\\)\\('public/img/focus-focus/Pantallas 2.png'\\).webp\\({quality:85}\\).toFile\\('public/img/focus-focus/pantallas-2.webp'\\).then\\(i=>console.log\\(i.width,i.height,i.size\\)\\)\")"
+    ]
+  }
+}
