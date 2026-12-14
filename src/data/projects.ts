@@ -135,6 +135,7 @@ export const projects: Project[] = [
   },
   {
     title: 'Classified',
+    cartridge: 'img/cartridge-IA.png',
     features: {
       en: [
         'A new game / systems project',
