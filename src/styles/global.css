@@ -260,6 +260,12 @@ html[lang="es"] [data-lang="en"] {
     --out: 12px;
   }
 }
+/* En celular no hay margen para que asomen: se ocultan. */
+@media (max-width: 767px) {
+  .crystal--corner {
+    display: none;
+  }
+}
 .crystal--tr {
   --cx: calc(100% + var(--out));
   --cy: calc(0% - var(--out));

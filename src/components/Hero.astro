@@ -19,14 +19,21 @@ const pixels = (rows: string[]) =>
 ---
 
 <section id="about" class="w-full relative pt-6 md:pt-10 pb-4" data-sky>
-  <div data-sky class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 md:gap-12 items-center">
+  <!--
+    Móvil: foto a la izquierda con nombre/título al lado; descripción y botones abajo a todo el ancho.
+    md+: foto ocupa toda la columna izquierda; las filas 1fr de arriba/abajo centran el texto.
+  -->
+  <div
+    data-sky
+    class="grid grid-cols-[auto_1fr] md:grid-rows-[1fr_auto_auto_auto_1fr] gap-x-4 gap-y-5 sm:gap-x-8 md:gap-x-12 md:gap-y-4 items-center"
+  >
     <!-- Avatar -->
-    <div class="flex justify-center md:justify-start" data-sky>
+    <div class="flex justify-start md:row-span-5" data-sky>
       <div class="relative p-2 bg-[#0600AB] w-fit">
         <Crystal corner="tr" class="crystal--inset" />
         <div class="p-2 bg-gradient-to-b from-[#ffd7f3] via-[#cbbeff] to-[#4d2eb0]">
           <div
-            class="avatar-swap relative w-48 h-48 sm:w-56 sm:h-56 bg-surface-container-lowest border-4 border-[#0600AB] overflow-hidden"
+            class="avatar-swap relative w-32 h-32 sm:w-48 sm:h-48 md:w-56 md:h-56 bg-surface-container-lowest border-4 border-[#0600AB] overflow-hidden"
             tabindex="0"
           >
             <img
@@ -52,66 +59,68 @@ const pixels = (rows: string[]) =>
             class="font-pixel text-[8px] bg-surface-container-lowest text-primary-fixed px-2 py-1 border border-primary-container"
             >PLAYER 1</span
           >
-          <span class="font-pixel text-[8px] bg-[#1f41ff] text-white px-2 py-1">LVL 19</span>
+          <span class="font-pixel text-[8px] bg-[#1f41ff] text-white px-2 py-1">LVL 20</span>
         </div>
       </div>
     </div>
 
-    <!-- Bio -->
-    <div class="flex flex-col gap-4 min-w-0">
-      <div>
-        <h1
-          class="font-pixel text-2xl sm:text-3xl md:text-4xl text-white leading-tight tracking-wider"
-        >
-          JARED DELGADO
-        </h1>
-        <p class="font-pixel text-[11px] sm:text-xs text-[#ffd7f3] tracking-widest mt-2">
-          <T v={{ en: 'FULL STACK DEVELOPER', es: 'DESARROLLADOR FULL STACK' }} />
-        </p>
-      </div>
-
-      <p class="font-body-md text-body-md text-[#f1eaff] leading-snug max-w-md">
-        <T
-          v={{
-            en: 'Software Engineering student focused on process optimization and driven by curiosity for low-level systems, from web apps to SNES-era hardware.',
-            es: 'Estudiante de Ingeniería de Software enfocado en la optimización de procesos y movido por la curiosidad por los sistemas de bajo nivel, desde apps web hasta hardware de la era SNES.',
-          }}
-        />
+    <!-- Nombre y título -->
+    <div class="min-w-0 md:row-start-2 md:col-start-2">
+      <h1
+        class="font-pixel text-base min-[400px]:text-xl sm:text-3xl md:text-4xl text-white leading-tight tracking-wider"
+      >
+        JARED DELGADO
+      </h1>
+      <p class="font-pixel text-[8px] min-[400px]:text-[9px] sm:text-xs text-[#ffd7f3] tracking-widest leading-relaxed mt-2">
+        <T v={{ en: 'FULL STACK DEVELOPER', es: 'DESARROLLADOR FULL STACK' }} />
       </p>
+    </div>
 
-      <div class="flex flex-wrap items-center gap-3 pt-3">
-        {
-          [
-            { label: { en: 'LINKEDIN', es: 'LINKEDIN' }, href: links.linkedin, icon: 'linkedin', ext: true },
-            { label: { en: 'GITHUB', es: 'GITHUB' }, href: links.github, icon: 'github', ext: true },
-            { label: { en: 'DOWNLOAD CV', es: 'DESCARGAR CV' }, href: links.cv, icon: 'download', ext: false },
-          ].map((b) => {
-            const rows = icons[b.icon as keyof typeof icons];
-            return (
-              <a
-                class="inline-flex items-center gap-2.5 px-3 py-1.5 text-white font-label-md text-[11px] tracking-wider uppercase border border-[#dfe0ff] hover:bg-white hover:text-surface-container-lowest transition-colors"
-                href={b.href}
-                target={b.ext ? '_blank' : undefined}
-                rel={b.ext ? 'noopener noreferrer' : undefined}
-                download={b.ext ? undefined : 'Jared_Delgado_Resume.pdf'}
+    <p
+      class="col-span-2 md:col-span-1 md:row-start-3 md:col-start-2 font-body-md text-body-md text-[#f1eaff] leading-snug max-w-md"
+    >
+      <T
+        v={{
+          en: 'Software Engineering student focused on process optimization and driven by curiosity for low-level systems, from web apps to SNES-era hardware.',
+          es: 'Estudiante de Ingeniería de Software enfocado en la optimización de procesos y movido por la curiosidad por los sistemas de bajo nivel, desde apps web hasta hardware de la era SNES.',
+        }}
+      />
+    </p>
+
+    <div
+      class="col-span-2 md:col-span-1 md:row-start-4 md:col-start-2 flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-3 sm:pt-3"
+    >
+      {
+        [
+          { label: { en: 'LINKEDIN', es: 'LINKEDIN' }, href: links.linkedin, icon: 'linkedin', ext: true },
+          { label: { en: 'GITHUB', es: 'GITHUB' }, href: links.github, icon: 'github', ext: true },
+          { label: { en: 'DOWNLOAD CV', es: 'DESCARGAR CV' }, href: links.cv, icon: 'download', ext: false },
+        ].map((b) => {
+          const rows = icons[b.icon as keyof typeof icons];
+          return (
+            <a
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 sm:px-3 py-1.5 whitespace-nowrap text-white font-label-md text-[10px] sm:text-[11px] tracking-wider uppercase border border-[#dfe0ff] hover:bg-white hover:text-surface-container-lowest transition-colors"
+              href={b.href}
+              target={b.ext ? '_blank' : undefined}
+              rel={b.ext ? 'noopener noreferrer' : undefined}
+              download={b.ext ? undefined : 'Jared_Delgado_Resume.pdf'}
+            >
+              <svg
+                class="w-4 h-4 sm:w-6 sm:h-6 shrink-0"
+                viewBox={`0 0 ${rows[0].length} ${rows.length}`}
+                shape-rendering="crispEdges"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                <svg
-                  class="w-6 h-6 shrink-0"
-                  viewBox={`0 0 ${rows[0].length} ${rows.length}`}
-                  shape-rendering="crispEdges"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  {pixels(rows).map((p) => (
-                    <rect x={p.x} y={p.y} width={p.w} height="1" />
-                  ))}
-                </svg>
-                <T v={b.label} />
-              </a>
-            );
-          })
-        }
-      </div>
+                {pixels(rows).map((p) => (
+                  <rect x={p.x} y={p.y} width={p.w} height="1" />
+                ))}
+              </svg>
+              <T v={b.label} />
+            </a>
+          );
+        })
+      }
     </div>
   </div>
 </section>
